@@ -788,10 +788,34 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+/* ---------- Trusted phone ----------
+   After one successful admin login on a phone, the app opens straight into the admin side.
+   Ends on "התנתקות", after 30 days without use, or when the code changes. Computers always ask. */
+const TRUST_KEY = "bb_admin_trusted_phone";
+const TRUST_MS = 30 * 24 * 60 * 60 * 1000;
+
+function isPhone() {
+  try { return window.matchMedia("(pointer: coarse)").matches; } catch (e) { return false; }
+}
+function isTrustedPhone() {
+  try {
+    const t = JSON.parse(window.localStorage.getItem(TRUST_KEY) || "null");
+    return !!t && isPhone() && t.code === ADMIN_PIN_HASH.slice(0, 12) && Date.now() - t.lastUsed < TRUST_MS;
+  } catch (e) { return false; }
+}
+function trustPhone() {
+  if (!isPhone()) return;
+  try { window.localStorage.setItem(TRUST_KEY, JSON.stringify({ code: ADMIN_PIN_HASH.slice(0, 12), lastUsed: Date.now() })); } catch (e) {}
+}
+function untrustPhone() {
+  try { window.localStorage.removeItem(TRUST_KEY); } catch (e) {}
+}
+
 export default function BarberApp() {
   const ADMIN_EMAIL_DEFAULT = ""; // set in Settings (stored in the database), never hard-coded in the public code
-  const [view, setView] = useState("landing"); // landing | client | admin
-  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [trustedStart] = useState(isTrustedPhone); // this phone already logged in as admin
+  const [view, setView] = useState(trustedStart ? "admin" : "landing"); // landing | client | admin
+  const [adminUnlocked, setAdminUnlocked] = useState(trustedStart);
   const [googleSignInOpen, setGoogleSignInOpen] = useState(false);
   /* ---- persisted state, privacy-tiered ----
      public (everyone): services, settings, and a SANITIZED slots view of
@@ -834,7 +858,7 @@ export default function BarberApp() {
   }, [dismissToast]);
 
   /* ---------- activity log ---------- */
-  const adminRef = useRef(false);
+  const adminRef = useRef(trustedStart);
   const logActivity = useCallback((action, opts = {}) => {
     const entry = { id: uid(), ts: Date.now(), action };
     setActivityLog((log) => [entry, ...log].slice(0, 50));
@@ -856,6 +880,7 @@ export default function BarberApp() {
 
   function finishAdminUnlock() {
     adminRef.current = true;
+    trustPhone();
     setAdminUnlocked(true);
     setGoogleSignInOpen(false);
     setServerLoginOpen(false);
@@ -865,26 +890,56 @@ export default function BarberApp() {
 
   // after the PIN / Face ID: make sure there is a real server session
   // (stays saved on this phone, so the password is needed only once)
-  async function handleGoogleSuccess() {
-    if (!(isSupabaseConfigured && supabase)) { finishAdminUnlock(); return; }
+  // returns "ok" | "login" | "unknown" (no connection, so nothing could be checked)
+  async function checkServerSession() {
+    if (!(isSupabaseConfigured && supabase)) return "ok";
     try {
       const { data } = await supabase.auth.getSession();
-      if (data?.session) { finishAdminUnlock(); return; }
+      if (data?.session) return "ok";
       // security SQL not installed yet -> keep the old PIN-only entry working
       const { error } = await supabase.rpc("is_admin");
-      if (error && (error.code === "PGRST202" || error.code === "42883" || /could not find the function|does not exist/i.test(error.message || ""))) {
-        finishAdminUnlock();
-        return;
-      }
-    } catch (e) { /* fall through to login */ }
+      if (!error) return "login";
+      if (error.code === "PGRST202" || error.code === "42883" || /could not find the function|does not exist/i.test(error.message || "")) return "ok";
+      return error.code ? "login" : "unknown";
+    } catch (e) { return "unknown"; }
+  }
+
+  async function handleGoogleSuccess() {
+    if ((await checkServerSession()) === "ok") { finishAdminUnlock(); return; }
     setGoogleSignInOpen(false);
     setServerLoginOpen(true);
   }
 
-  function lockAdmin() {
+  // trusted phone: already inside, so only step out if the server really needs a login
+  useEffect(() => {
+    if (!trustedStart) return;
+    trustPhone();
+    checkServerSession().then((res) => {
+      if (res !== "login" || !adminRef.current) return;
+      closeAdmin();
+      setServerLoginOpen(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || !adminRef.current || !isPhone()) return;
+      if (isTrustedPhone()) trustPhone();
+      else lockAdmin();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  function closeAdmin() {
     adminRef.current = false;
     setAdminUnlocked(false);
     setView("landing");
+  }
+
+  function lockAdmin() {
+    untrustPhone();
+    closeAdmin();
   }
 
   const themeVars = THEMES[themeId]?.vars || THEMES.gold.vars;
@@ -1178,7 +1233,8 @@ function PinGate({ onSuccess, onClose }) {
     setChecking(false);
     if (hex === ADMIN_PIN_HASH) {
       vibrate(15);
-      if (bioAvailable && !bioSaved) { setOfferBio(true); return; }
+      // a phone stays logged in, so Face ID is offered there only when asked to set it up again
+      if (bioAvailable && !bioSaved && (!isPhone() || bioError)) { setOfferBio(true); return; }
       onSuccess();
     } else {
       vibrate([30, 40, 30]);
