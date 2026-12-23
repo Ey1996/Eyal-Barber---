@@ -180,6 +180,30 @@ const CSS = `
 .bb-field input, .bb-field textarea { width: 100%; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; color: var(--cream); font-family: 'Heebo'; font-size: 16px; transition: border-color .15s; }
 .bb-field input:focus, .bb-field textarea:focus { outline: none; border-color: var(--gold); }
 .bb-field.error input { border-color: var(--danger); }
+.bb-field input[type="date"] { min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+
+.bb-modal.bb-qb { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); max-height: 94dvh; display: flex; flex-direction: column; gap: 10px; }
+.bb-qb-head { display: flex; justify-content: space-between; align-items: center; }
+.bb-qb-name { margin: 0; position: relative; }
+.bb-qb-clear { position: absolute; left: 0; top: 0; height: 100%; width: 44px; background: none; border: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.bb-qb-clients { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bb-qb-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.bb-qb-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.bb-qb-chip, .bb-qb-slot { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: 'Heebo'; cursor: pointer; padding: 0 4px; }
+.bb-qb-chip { min-height: 38px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-qb-chip.day { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; line-height: 1.25; }
+.bb-qb-chip.day span { font-size: 12px; opacity: 0.8; }
+.bb-qb-chip.day input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+.bb-qb-slot { min-height: 44px; font-size: 14px; padding: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bb-qb-slot:disabled { opacity: 0.35; text-decoration: line-through; cursor: default; }
+.bb-qb-chip.on, .bb-qb-slot.on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.bb-qb-extra { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.bb-qb-extra label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.bb-qb-extra label input { width: 54px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: 'Heebo'; font-size: 16px; padding: 7px 4px; text-align: center; }
+.bb-qb-extra > :first-child { margin-inline-end: auto; }
+.bb-qb-link { background: none; border: none; color: var(--gold-bright); font-family: 'Heebo'; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; cursor: pointer; }
+.bb-qb-foot { position: sticky; bottom: 0; background: var(--bg-elevated); }
+
 .bb-field .err-msg { color: var(--danger); font-size: 12px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
 .bb-honeypot { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; pointer-events: none; }
 
@@ -3266,7 +3290,7 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
       )}
       {askPay && <PayMethodModal appt={askPay} onPick={(m) => confirmPaid(askPay, m)} onClose={() => setAskPay(null)} />}
       {creatingAppt && (
-        <EditAppointmentModal appt={null} initial={typeof creatingAppt === "object" ? creatingAppt : null} services={services} clients={clients} onSave={createAppt} onClose={() => setCreatingAppt(false)} />
+        <QuickBookModal initial={typeof creatingAppt === "object" ? creatingAppt : null} services={services} clients={clients} appointments={appointments} onSave={createAppt} onClose={() => setCreatingAppt(false)} />
       )}
     </div>
   );
@@ -3819,6 +3843,178 @@ function EditAppointmentModal({ appt, initial = null, services, clients = [], on
       )}
       <button className="bb-btn bb-btn-primary" style={{ width: "100%" }} onClick={save}>{isCreate ? "קביעת תור" : "שמירת שינויים"}</button>
     </Modal>
+  );
+}
+
+/* ---------- QUICK BOOKING — one screen, no scrolling: client, day, time, done.
+   Service, status and phone keep their defaults; the full form is still there when editing. ---------- */
+const WORK_DAYS = [2, 5]; // Tuesday, Friday
+// hours offered in the quick booking screen only (clients still see the hours from the "hours" tab)
+const quickHours = (dow) => (dow === 5 ? { open: "10:00", close: "15:00" } : { open: "17:00", close: "21:00" });
+
+function defaultQuickDate() {
+  const d = defaultWorkDate();
+  const now = new Date();
+  const dayIsOver = fmtDateKey(d) === fmtDateKey(now)
+    && now.getHours() * 60 + now.getMinutes() >= timeToMinutes(quickHours(d.getDay()).close);
+  if (dayIsOver) do { d.setDate(d.getDate() + 1); } while (!WORK_DAYS.includes(d.getDay()));
+  return d;
+}
+
+function QuickBookModal({ initial = null, services, clients = [], appointments = [], onSave, onClose }) {
+  const svc = services.find((s) => (s.name || "").trim() === "תספורת גבר") || services[0];
+  const [name, setName] = useState("");
+  const [clientId, setClientId] = useState("");
+  const [date, setDate] = useState(initial?.date || fmtDateKey(defaultQuickDate()));
+  const [pickedTime, setPickedTime] = useState(initial?.time || ""); // "" = first free slot of the day
+  const [customTime, setCustomTime] = useState(false);
+  const [duration, setDuration] = useState(DEFAULT_APPT_DURATION);
+  const [price, setPrice] = useState(svc?.price ?? 0);
+  const [errors, setErrors] = useState({});
+  const nameRef = useRef(null);
+
+  const dayName = (key) => {
+    const d = new Date(`${key}T00:00:00`);
+    return { dow: key === fmtDateKey(new Date()) ? "היום" : DOW_HE[d.getDay()], dm: `${d.getDate()}/${d.getMonth() + 1}` };
+  };
+  const quickDays = nextNDays(15).filter((d) => WORK_DAYS.includes(d.getDay())).slice(0, 4).map(fmtDateKey);
+  const isOtherDay = !quickDays.includes(date);
+
+  // free slots of the chosen day, long enough for this appointment
+  const dayAppts = appointments.filter((a) => a.date === date && a.status !== "cancelled");
+  const dur = Number(duration) || DEFAULT_APPT_DURATION;
+  const isTaken = (t) => {
+    const from = timeToMinutes(t);
+    return dayAppts.some((a) => {
+      const s0 = timeToMinutes(a.time);
+      return s0 < from + dur && s0 + (Number(a.duration) || DEFAULT_APPT_DURATION) > from;
+    });
+  };
+  const hours = quickHours(new Date(`${date}T00:00:00`).getDay());
+  const now = new Date();
+  const isToday = date === fmtDateKey(now);
+  const slots = genSlots(hours.open, hours.close)
+    .filter((t) => !isToday || timeToMinutes(t) + SLOT_MINUTES > now.getHours() * 60 + now.getMinutes());
+  const time = pickedTime || slots.find((t) => !isTaken(t)) || "";
+  const showCustom = customTime || (pickedTime && !slots.includes(pickedTime));
+
+  // one-tap chips: the most frequent clients, or whoever matches what was typed
+  const q = name.trim();
+  const visits = {};
+  appointments.forEach((a) => { if (a.clientId && a.status !== "cancelled") visits[a.clientId] = (visits[a.clientId] || 0) + 1; });
+  const byVisits = (a, b) => (visits[b.id] || 0) - (visits[a.id] || 0) || (a.name || "").localeCompare(b.name || "", "he");
+  const matchRank = (c) => {
+    const n = (c.name || "").trim();
+    return n.startsWith(q) ? 0 : n.split(/\s+/).some((w) => w.startsWith(q)) ? 1 : -1;
+  };
+  const chips = clientId
+    ? []
+    : q
+      ? clients.filter((c) => matchRank(c) >= 0).sort((a, b) => matchRank(a) - matchRank(b) || byVisits(a, b)).slice(0, 8)
+      : clients.filter((c) => (c.name || "").trim() && !dayAppts.some((a) => a.clientId === c.id)).sort(byVisits).slice(0, 8);
+
+  function pick(c) {
+    setClientId(c.id);
+    setName(c.name);
+    setDuration(c.defaultDuration || DEFAULT_APPT_DURATION);
+    setErrors({});
+    nameRef.current?.blur();
+  }
+
+  function save() {
+    const v = validateAppointment({ clientName: name, date, time, duration, price });
+    if (!v.time && isTaken(time)) v.time = "השעה הזו תפוסה, בחרו שעה אחרת";
+    setErrors(v);
+    if (Object.keys(v).length) return;
+    // a full name typed by hand still lands on the existing client, not on a duplicate
+    const same = clients.filter((c) => (c.name || "").trim() === q);
+    const client = clients.find((c) => c.id === clientId) || (same.length === 1 ? same[0] : null);
+    onSave({
+      existingClientId: client?.id || null,
+      clientName: q,
+      phone: (client?.phone || "").trim(),
+      serviceId: svc?.id || "",
+      serviceName: svc?.name || "",
+      date, time,
+      duration: Number(duration),
+      price: Number(price),
+      status: "confirmed",
+    });
+  }
+
+  const d = dayName(date);
+  const firstError = Object.values(errors)[0];
+  return (
+    <div className="bb-modal-backdrop" onClick={onClose}>
+      <div className="bb-modal bb-qb" onClick={(e) => e.stopPropagation()}>
+        <div className="bb-qb-head">
+          <h3 className="bb-serif" style={{ fontSize: 18 }}>תור חדש</h3>
+          <button className="bb-icon-btn" onClick={onClose} aria-label="סגירה"><X size={20} /></button>
+        </div>
+
+        <div className={`bb-field bb-qb-name ${errors.clientName ? "error" : ""}`}>
+          <input
+            ref={nameRef}
+            value={name}
+            placeholder="שם הלקוח"
+            aria-label="שם הלקוח"
+            autoComplete="off"
+            enterKeyHint="done"
+            onChange={(e) => { setName(e.target.value); setClientId(""); }}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+          />
+          {name && <button className="bb-qb-clear" onClick={() => { setName(""); setClientId(""); nameRef.current?.focus(); }} aria-label="ניקוי השם"><X size={16} /></button>}
+        </div>
+        {chips.length > 0 && (
+          <div className="bb-qb-clients">
+            {chips.map((c) => (
+              <button key={c.id} className="bb-qb-chip" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)}>{c.name}</button>
+            ))}
+          </div>
+        )}
+
+        <div className="bb-qb-days">
+          {quickDays.map((key) => {
+            const x = dayName(key);
+            return (
+              <button key={key} className={`bb-qb-chip day ${date === key ? "on" : ""}`} aria-pressed={date === key} onClick={() => { setDate(key); setPickedTime(""); setCustomTime(false); }}>
+                <b>{x.dow}</b><span>{x.dm}</span>
+              </button>
+            );
+          })}
+          <label className={`bb-qb-chip day ${isOtherDay ? "on" : ""}`}>
+            {isOtherDay ? <><b>{d.dow}</b><span>{d.dm}</span></> : <><CalendarDays size={16} /><span>אחר</span></>}
+            <input type="date" value={date} aria-label="תאריך אחר" onChange={(e) => { if (e.target.value) { setDate(e.target.value); setPickedTime(""); setCustomTime(false); } }} />
+          </label>
+        </div>
+
+        <div className="bb-qb-slots">
+          {slots.map((t) => {
+            const taken = isTaken(t);
+            return (
+              <button key={t} disabled={taken} className={`bb-qb-slot ${!taken && time === t ? "on" : ""}`} aria-pressed={time === t} onClick={() => { setPickedTime(t); setCustomTime(false); setErrors({}); }}>{t}</button>
+            );
+          })}
+        </div>
+
+        <div className="bb-qb-extra">
+          {showCustom ? (
+            <Time24Input value={time || "10:00"} onChange={(t) => { setPickedTime(t); setErrors({}); }} />
+          ) : (
+            <button className="bb-qb-link" onClick={() => { setCustomTime(true); setPickedTime(time || "10:00"); }}>שעה אחרת</button>
+          )}
+          <label>דק׳<input value={duration} onChange={(e) => setDuration(e.target.value.replace(/\D/g, ""))} inputMode="numeric" /></label>
+          <label>₪<input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" /></label>
+        </div>
+
+        <div className="bb-qb-foot">
+          {firstError && <div className="bb-field error" style={{ margin: "0 0 6px" }}><FieldError msg={firstError} /></div>}
+          <button className="bb-btn bb-btn-primary" style={{ width: "100%" }} onClick={save}>
+            {time ? <>קביעה · {d.dow} {d.dm} · {time}</> : "אין שעה פנויה ביום הזה"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
