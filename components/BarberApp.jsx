@@ -202,6 +202,20 @@ const CSS = `
 .bb-qb-extra label input { width: 54px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: 'Heebo'; font-size: 16px; padding: 7px 4px; text-align: center; }
 .bb-qb-extra > :first-child { margin-inline-end: auto; }
 .bb-qb-link { background: none; border: none; color: var(--gold-bright); font-family: 'Heebo'; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; cursor: pointer; }
+.bb-fin-lock { max-width: 300px; margin: 24px auto 0; text-align: center; }
+.bb-fin-lock-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--gold-wash); display: grid; place-items: center; margin: 0 auto 12px; }
+.bb-fin-lock h3 { font-size: 20px; margin: 0 0 4px; }
+.bb-fin-lock p { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
+.bb-fin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 22px; }
+.bb-fin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gold); }
+.bb-fin-dots i.on { background: var(--gold); }
+.bb-fin-dots.shake { animation: bb-fin-shake .4s; }
+@keyframes bb-fin-shake { 0%,100% { transform: translateX(0); } 25%,75% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
+.bb-fin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bb-fin-keys button { height: 60px; border-radius: var(--r-md); background: var(--bg-card); border: 1.5px solid var(--border); color: var(--cream); font-family: 'Heebo'; font-size: 22px; font-weight: 600; cursor: pointer; }
+.bb-fin-keys button:active { background: var(--gold-wash); }
+.bb-fin-keys button:disabled { opacity: 0.4; }
+.bb-fin-keys button.del { font-size: 14px; font-weight: 500; background: none; border-color: transparent; color: var(--muted); }
 .bb-qb-foot { position: sticky; bottom: 0; background: var(--bg-elevated); }
 
 .bb-field .err-msg { color: var(--danger); font-size: 12px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
@@ -1344,7 +1358,6 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [lastSubmitAt, setLastSubmitAt] = useState(0);
-  const [whatsappStatus, setWhatsappStatus] = useState(null); // null | 'sending' | 'sent' | 'no_phone'
   const [bookedAppt, setBookedAppt] = useState(null);
 
   // only days the shop is open (closed days are hidden, not greyed out)
@@ -1490,12 +1503,6 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
         setBookedAppt(appt);
         setSubmitting(false);
         setStep(5);
-        if (phone) {
-          setWhatsappStatus("sending");
-          setTimeout(() => setWhatsappStatus("sent"), 1400);
-        } else {
-          setWhatsappStatus("no_phone");
-        }
         return;
       }
 
@@ -1540,21 +1547,6 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
       setBookedAppt(appt);
       setSubmitting(false);
       setStep(5);
-
-      // decouple WhatsApp confirmation send from the booking transaction itself —
-      // the client sees confirmation immediately, message goes out async.
-      // without a phone number there is simply nowhere to send it.
-      if (phone) {
-        setWhatsappStatus("sending");
-        setTimeout(() => {
-          setWhatsappStatus("sent");
-          const waEntry = { id: uid(), ts: Date.now(), type: "אישור הזמנה", recipient: phone, status: "sent" };
-          setNotificationLog((log) => [waEntry, ...log]);
-          remoteInsertRow("notification_log", waEntry);
-        }, 1400);
-      } else {
-        setWhatsappStatus("no_phone");
-      }
     }, 650);
   }
 
@@ -1567,7 +1559,6 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
     setName("");
     setPhone("");
     setErrors({});
-    setWhatsappStatus(null);
     setBookedAppt(null);
   }
 
@@ -1747,7 +1738,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
               <FieldError msg={errors.phone} />
               {!errors.phone && (
                 <div style={{ fontSize: 12.5, color: "var(--muted-dim)", marginTop: 5 }}>
-                  ללא טלפון לא נוכל לשלוח תזכורת בוואטסאפ לפני התור
+                  ללא טלפון המספרה לא תוכל ליצור איתכם קשר לגבי התור
                 </div>
               )}
             </div>
@@ -1773,7 +1764,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
             )}
 
             <p style={{ color: "var(--muted-dim)", fontSize: 12, marginTop: 14, lineHeight: 1.7 }}>
-              ניתן לבטל עד שעתיים לפני מועד התור. תזכורת תישלח אליכם בוואטסאפ.
+              ניתן לבטל עד שעתיים לפני מועד התור.
             </p>
           </>
         )}
@@ -1811,13 +1802,6 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
                 </div>
               </div>
             )}
-
-            <div className="bb-card" style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", marginBottom: 22 }}>
-              <MessageCircle size={16} color={whatsappStatus === "sent" ? "var(--success)" : "var(--muted)"} />
-              {whatsappStatus === "sending" && <span style={{ fontSize: 13, color: "var(--muted)" }}>שולח עדכון בוואטסאפ...</span>}
-              {whatsappStatus === "sent" && <span style={{ fontSize: 13, color: "var(--success)" }}>קבלת הבקשה נשלחה בוואטסאפ ✓</span>}
-              {whatsappStatus === "no_phone" && <span style={{ fontSize: 13, color: "var(--muted)" }}>לא הוזן טלפון — לא יישלחו עדכונים</span>}
-            </div>
 
             <button
               className="bb-btn bb-btn-primary"
@@ -1977,6 +1961,51 @@ const ADMIN_TABS = [
   { id: "settings", label: "הגדרות", icon: Settings },
 ];
 
+/* Extra code before the money screens. Same 4 digits as the admin login. */
+const FINANCE_RELOCK_MS = 60 * 1000; // away from the app for a minute -> ask again
+
+function FinanceLock({ title = "הכספים נעולים", onUnlock }) {
+  const [entered, setEntered] = useState("");
+  const [wrong, setWrong] = useState(0);
+  const [shake, setShake] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+
+  async function press(d) {
+    if (shake || blocked || entered.length >= 4) return;
+    const next = entered + d;
+    setEntered(next);
+    if (next.length < 4) return;
+    let hex = "";
+    try { hex = await sha256Hex(next); } catch (e) { /* non-secure context */ }
+    if (hex === ADMIN_PIN_HASH) { vibrate(15); onUnlock(); return; }
+    vibrate([30, 40, 30]);
+    setShake(true);
+    setTimeout(() => { setShake(false); setEntered(""); }, 450);
+    if (wrong + 1 >= 5) {
+      setBlocked(true);
+      setWrong(0);
+      setTimeout(() => setBlocked(false), 30000);
+    } else setWrong(wrong + 1);
+  }
+
+  return (
+    <div className="bb-fin-lock">
+      <div className="bb-fin-lock-icon"><Lock size={24} color="var(--gold-bright)" /></div>
+      <h3 className="bb-serif">{title}</h3>
+      <p>{blocked ? "יותר מדי ניסיונות. נסו שוב בעוד חצי דקה" : wrong ? "קוד שגוי, נסו שוב" : "הקישו את קוד הכניסה שלכם"}</p>
+      <div className={`bb-fin-dots ${shake ? "shake" : ""}`}>
+        {[0, 1, 2, 3].map((i) => <i key={i} className={i < entered.length ? "on" : ""} />)}
+      </div>
+      <div className="bb-fin-keys" dir="ltr">
+        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => <button key={d} disabled={blocked} onClick={() => press(d)}>{d}</button>)}
+        <span />
+        <button disabled={blocked} onClick={() => press("0")}>0</button>
+        <button className="del" onClick={() => setEntered((e) => e.slice(0, -1))}>מחק</button>
+      </div>
+    </div>
+  );
+}
+
 function AdminView(props) {
   const { businessName, setBusinessName, appointments, setAppointments, clients, services, activityLog, notificationLog, adminNotifications, setAdminNotifications, pushToast, logActivity, onLock } = props;
   const overdueUnpaidCount = useMemo(
@@ -1984,6 +2013,16 @@ function AdminView(props) {
     [appointments]
   );
   const [tab, setTab] = useState("dashboard");
+  const [financeOpen, setFinanceOpen] = useState(false);
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt >= FINANCE_RELOCK_MS) setFinanceOpen(false);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(businessName);
   const [loadingTab, setLoadingTab] = useState(false);
@@ -2114,7 +2153,7 @@ function AdminView(props) {
       <div className="bb-admin-tabs">
         {ADMIN_TABS.map((t) => (
           <button key={t.id} className={`bb-admin-tab ${tab === t.id ? "active" : ""} ${t.accent ? "accent" : ""}`} onClick={() => setTab(t.id)}>
-            <t.icon size={15} /> {t.label}
+            <t.icon size={15} /> {t.label}{t.id === "finance" && !financeOpen && <Lock size={12} />}
             {t.id === "unpaid" && overdueUnpaidCount > 0 && (
               <span className="bb-tab-count">{overdueUnpaidCount}</span>
             )}
@@ -2131,8 +2170,8 @@ function AdminView(props) {
           </div>
         ) : (
           <>
-            {tab === "dashboard" && <DashboardTab {...props} />}
-            {tab === "finance" && <FinanceTab {...props} />}
+            {tab === "dashboard" && <DashboardTab {...props} showMoney={financeOpen} onShowMoney={() => setTab("finance")} onOpenBackup={() => setTab("settings")} />}
+            {tab === "finance" && (financeOpen ? <FinanceTab {...props} /> : <FinanceLock onUnlock={() => setFinanceOpen(true)} />)}
             {tab === "appointments" && <AppointmentsTab {...props} />}
             {tab === "unpaid" && <UnpaidTab {...props} />}
             {tab === "journal" && <JournalTab {...props} />}
@@ -2140,7 +2179,7 @@ function AdminView(props) {
             {tab === "services" && <ServicesTab {...props} />}
             {tab === "hours" && <HoursTab {...props} />}
             {tab === "activity" && <ActivityTab {...props} />}
-            {tab === "settings" && <SettingsTab {...props} />}
+            {tab === "settings" && <SettingsTab {...props} financeOpen={financeOpen} onUnlockFinance={() => setFinanceOpen(true)} />}
           </>
         )}
       </div>
@@ -2242,7 +2281,7 @@ function NotificationPopup({ notif, onDecide, onClose }) {
 }
 
 /* ---------- DASHBOARD ---------- */
-function DashboardTab({ appointments, clients, services, notificationLog, setAppointments, adminNotifications, setAdminNotifications, logActivity, pushToast, undoStash }) {
+function DashboardTab({ showMoney = true, onShowMoney, onOpenBackup, appointments, clients, services, notificationLog, setAppointments, adminNotifications, setAdminNotifications, logActivity, pushToast, undoStash }) {
   const pendingRequests = appointments
     .filter((a) => a.status === "pending")
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -2293,7 +2332,16 @@ function DashboardTab({ appointments, clients, services, notificationLog, setApp
   const currentElapsed = currentAppt ? nowMinutes - timeToMinutes(currentAppt.time) : 0;
   const currentRemaining = currentAppt ? (currentAppt.duration || DEFAULT_APPT_DURATION) - currentElapsed : 0;
 
-  const failedNotifs = notificationLog.filter((n) => n.status !== "sent").length;
+  // real checks only: can we read from the database, and when was the last backup made
+  const [dbOk, setDbOk] = useState(null); // null = checking
+  useEffect(() => {
+    if (!isSupabaseConfigured) { setDbOk(false); return; }
+    let alive = true;
+    supabase.from("services").select("id").limit(1).then(({ error }) => { if (alive) setDbOk(!error); }, () => { if (alive) setDbOk(false); });
+    return () => { alive = false; };
+  }, []);
+  const lastBackup = getLastBackup();
+  const backupFresh = !!lastBackup && Date.now() - lastBackup < 14 * 24 * 60 * 60 * 1000;
 
   function saveAppt(updated) {
     setAppointments((appts) => appts.map((a) => (a.id === updated.id ? updated : a)));
@@ -2318,10 +2366,17 @@ function DashboardTab({ appointments, clients, services, notificationLog, setApp
           <div className="label">תורים היום</div>
           <div className="value bb-mono-num">{todaysAppts.length}</div>
         </div>
-        <div className="bb-summary-card">
-          <div className="label">הכנסה משוערת</div>
-          <div className="value bb-mono-num">₪{revenueToday}</div>
-        </div>
+        {showMoney ? (
+          <div className="bb-summary-card">
+            <div className="label">הכנסה משוערת</div>
+            <div className="value bb-mono-num">₪{revenueToday}</div>
+          </div>
+        ) : (
+          <button className="bb-summary-card" style={{ fontFamily: "inherit", color: "inherit", textAlign: "inherit", cursor: "pointer" }} onClick={onShowMoney} aria-label="הכנסה משוערת, נעול">
+            <div className="label">הכנסה משוערת</div>
+            <div className="value" style={{ display: "flex", alignItems: "center", gap: 6 }}><Lock size={16} /> ₪•••</div>
+          </button>
+        )}
         <div className="bb-summary-card">
           <div className="label">הלקוח הבא</div>
           <div className="value" style={{ fontSize: 15 }}>{nextAppt ? nextAppt.time : "—"}</div>
@@ -2388,11 +2443,10 @@ function DashboardTab({ appointments, clients, services, notificationLog, setApp
 
         <SectionTitle title="בריאות המערכת" style={{ marginTop: 26 }} />
         <div className="bb-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <SystemHealthRow label="חיבור בסיס נתונים" ok={isSupabaseConfigured} detail={isSupabaseConfigured ? "מחובר ומסונכרן" : "מצב מקומי — נתונים לא נשמרים בין מכשירים"} />
-          <SystemHealthRow label="שליחת תזכורות (Cron)" ok={true} detail="ריצה אחרונה: לפני 12 דק׳" />
-          <SystemHealthRow label="חיתוך ביטול 2 שעות" ok={true} detail="ריצה אחרונה: לפני 3 דק׳" />
-          <SystemHealthRow label="גיבוי בסיס נתונים" ok={true} detail="גיבוי אחרון: הלילה 03:00" />
-          <SystemHealthRow label="הודעות וואטסאפ" ok={failedNotifs === 0} detail={failedNotifs === 0 ? "כל ההודעות נשלחו" : `${failedNotifs} הודעות ממתינות לשליחה חוזרת`} />
+          <SystemHealthRow label="חיבור לבסיס הנתונים" ok={dbOk !== false} detail={dbOk === null ? "בודק..." : dbOk ? "מחובר" : "אין חיבור כרגע"} />
+          <button onClick={onOpenBackup} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: "inherit", textAlign: "inherit", width: "100%", cursor: "pointer" }}>
+            <SystemHealthRow label="גיבוי" ok={backupFresh} detail={lastBackup ? `אחרון: ${new Date(lastBackup).toLocaleDateString("he-IL")}` : "עוד לא נעשה. לחצו לגיבוי"} />
+          </button>
         </div>
       </div>
 
@@ -4809,9 +4863,9 @@ function ActivityTab({ activityLog }) {
 }
 
 /* ---------- SETTINGS ---------- */
-function SettingsTab({ notificationLog, adminEmail, setAdminEmail, themeId, setThemeId, logo, setLogo, pushToast, logActivity }) {
+function SettingsTab({ financeOpen, onUnlockFinance, adminEmail, setAdminEmail, themeId, setThemeId, logo, setLogo, pushToast, logActivity }) {
   const [copied, setCopied] = useState(false);
-  const bookingLink = "https://booking.myapp.co.il/tel-aviv-barber";
+  const bookingLink = window.location.origin;
   const logoInputRef = useRef(null);
 
   function handleLogoUpload(e) {
@@ -4835,7 +4889,9 @@ function SettingsTab({ notificationLog, adminEmail, setAdminEmail, themeId, setT
   const [emailInput, setEmailInput] = useState(adminEmail);
   const [emailError, setEmailError] = useState("");
 
-  function copyLink() {
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(bookingLink); }
+    catch (e) { pushToast && pushToast(`ההעתקה לא הצליחה. הקישור: ${bookingLink}`, { type: "danger" }); return; }
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
@@ -4855,7 +4911,10 @@ function SettingsTab({ notificationLog, adminEmail, setAdminEmail, themeId, setT
 
   return (
     <div style={{ padding: "0 16px" }}>
-      <SectionTitle title="מייל מנהל מורשה" style={{ marginTop: 0 }} />
+      <SectionTitle title="גיבוי" style={{ marginTop: 0 }} />
+      <BackupCard unlocked={financeOpen} onUnlock={onUnlockFinance} logActivity={logActivity} />
+
+      <SectionTitle title="מייל מנהל מורשה" />
       <div className="bb-card">
         {!editingEmail ? (
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -4936,23 +4995,115 @@ function SettingsTab({ notificationLog, adminEmail, setAdminEmail, themeId, setT
         ביטול תור אפשרי עד <b style={{ color: "var(--cream)" }}>שעתיים</b> לפני מועד התור. לאחר מכן הביטול ידרוש אישור ידני.
       </div>
 
-      <SectionTitle title="יומן הודעות וואטסאפ" />
-      <div className="bb-card" style={{ padding: 0 }}>
-        {notificationLog.map((n) => (
-          <div key={n.id} className="bb-row">
-            <MessageCircle size={16} color="var(--muted)" />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13.5 }}>{n.type}</div>
-              <div style={{ fontSize: 12.5, color: "var(--muted-dim)", marginTop: 2 }}>
-                {n.recipient} · {new Date(n.ts).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" })}
-              </div>
-            </div>
-            <span className={`bb-badge ${n.status}`}>
-              {{ sent: "נשלח", failed: "נכשל", retrying: "בניסיון חוזר" }[n.status]}
-            </span>
-          </div>
-        ))}
+    </div>
+  );
+}
+
+/* ---------- BACKUP — a full copy of the business data as a file the owner keeps ---------- */
+const BACKUP_KEY = "bb_last_backup";
+const BACKUP_TABLES = ["clients", "appointments", "expenses", "journal_entries", "services", "activity_log", "settings"];
+
+function getLastBackup() {
+  try { return Number(window.localStorage.getItem(BACKUP_KEY)) || 0; } catch (e) { return 0; }
+}
+
+// reads straight from the server, page by page, so nothing is cut at the 1,000-row limit
+async function readWholeTable(table) {
+  const key = table === "settings" ? "key" : "id";
+  const rows = [];
+  for (;;) {
+    const { data, error } = await supabase.from(table).select("*").order(key).range(rows.length, rows.length + 999);
+    if (error) throw new Error(`${table}: ${error.message}`);
+    if (!data?.length) return rows;
+    rows.push(...data);
+  }
+}
+
+function BackupCard({ unlocked, onUnlock, logActivity }) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState(null); // ready to be saved
+  const [msg, setMsg] = useState(null); // { ok, text }
+  const [last, setLast] = useState(getLastBackup());
+
+  async function prepare() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      if (!isSupabaseConfigured) throw new Error("no database");
+      const tables = {};
+      for (const t of BACKUP_TABLES) tables[t] = await readWholeTable(t);
+      if (!tables.clients.length && !tables.appointments.length) throw new Error("empty");
+      const body = JSON.stringify({ app: "eyal-barber", version: 1, createdAt: new Date().toISOString(), tables });
+      setFile({
+        name: `barber-backup-${fmtDateKey(new Date())}`,
+        body,
+        summary: `${tables.clients.length} לקוחות, ${tables.appointments.length} תורים, ${tables.expenses.length} הוצאות`,
+      });
+    } catch (e) {
+      setMsg({ ok: false, text: e.message === "empty" ? "לא התקבלו נתונים מהשרת, ולכן לא נוצר גיבוי" : "הגיבוי לא הצליח. בדקו את החיבור ונסו שוב" });
+    }
+    setBusy(false);
+  }
+
+  function done() {
+    const now = Date.now();
+    try { window.localStorage.setItem(BACKUP_KEY, String(now)); } catch (e) {}
+    setLast(now);
+    setMsg({ ok: true, text: `הגיבוי מוכן: ${file.summary}` });
+    logActivity("נוצר גיבוי של הנתונים");
+    setFile(null);
+  }
+
+  async function saveFile() {
+    // phones: the share sheet ("Save to Files", mail...). Computers: a normal download
+    if (isPhone() && navigator.canShare) {
+      const options = [
+        new File([file.body], `${file.name}.json`, { type: "application/json" }),
+        new File([file.body], `${file.name}.txt`, { type: "text/plain" }),
+      ];
+      const f = options.find((x) => navigator.canShare({ files: [x] }));
+      if (f) {
+        try { await navigator.share({ files: [f] }); done(); return; }
+        catch (e) { if (e.name === "AbortError") return; } // closed the sheet: the file stays ready
+      }
+    }
+    const url = URL.createObjectURL(new Blob([file.body], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${file.name}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    done();
+  }
+
+  if (asking && !unlocked) {
+    return (
+      <div className="bb-card">
+        <FinanceLock title="קוד לפני גיבוי" onUnlock={() => { onUnlock(); setAsking(false); prepare(); }} />
+        <button className="bb-btn bb-btn-ghost bb-btn-sm" style={{ margin: "14px auto 0", display: "flex" }} onClick={() => setAsking(false)}>ביטול</button>
       </div>
+    );
+  }
+  return (
+    <div className="bb-card">
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
+        <DatabaseBackup size={22} color="var(--gold-bright)" style={{ flexShrink: 0 }} />
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 700, fontSize: 15 }}>{last ? `גיבוי אחרון: ${new Date(last).toLocaleDateString("he-IL")}` : "עוד לא נעשה גיבוי מהמכשיר הזה"}</div>
+          <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 2 }}>{file ? `מוכן לשמירה: ${file.summary}` : "קובץ אחד עם כל הלקוחות, התורים והכספים"}</div>
+        </div>
+      </div>
+      {file ? (
+        <button className="bb-btn bb-btn-primary" style={{ width: "100%" }} onClick={saveFile}><Download size={17} /> שמירת הקובץ</button>
+      ) : (
+        <button className="bb-btn bb-btn-primary" style={{ width: "100%" }} disabled={busy} onClick={() => (unlocked ? prepare() : setAsking(true))}>
+          {busy ? "אוסף את הנתונים..." : "גיבוי עכשיו"}
+        </button>
+      )}
+      {msg && <div role="status" style={{ fontSize: 13, marginTop: 10, color: msg.ok ? "var(--success)" : "var(--danger)" }}>{msg.text}</div>}
     </div>
   );
 }
