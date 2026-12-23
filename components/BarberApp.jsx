@@ -70,8 +70,6 @@ async function remoteFindClientByPhone(phone) {
    DESIGN TOKENS — Dark Luxury System
    ============================================================================ */
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;600;700&display=swap');
-
 .bb-root {
   --bg: #0B0A0D;
   --bg-elevated: #17151A;
@@ -104,7 +102,13 @@ const CSS = `
   --warning: #E08F4A;
   --warning-wash: rgba(224, 143, 74, 0.13);
 
-  font-family: 'Heebo', sans-serif;
+  /* digits come from the first face, Hebrew from the second */
+  --fd: 'Barlow Condensed', 'Karantina', 'Assistant', sans-serif;
+  --fb: 'Assistant', 'Heebo', sans-serif;
+  --head: var(--bg-elevated); --head-ink: var(--cream); --head-muted: var(--muted);
+  --p1: var(--gold); --p2: var(--cream); --p3: var(--gold-dim);
+
+  font-family: var(--fb);
   background: var(--bg);
   color: var(--cream);
   min-height: 100vh;
@@ -113,22 +117,22 @@ const CSS = `
   font-display: swap;
 }
 .bb-root * { box-sizing: border-box; }
-.bb-serif { font-family: 'Frank Ruhl Libre', serif; }
+.bb-serif { font-family: var(--fd); font-weight: 700 !important; line-height: 1; font-synthesis: none; }
 
 /* ---------- layout shells ---------- */
 .bb-app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--bg); position: relative; display: flex; flex-direction: column; }
 .bb-admin-app { max-width: 900px; margin: 0 auto; min-height: 100vh; background: var(--bg); }
 .bb-scroll { flex: 1; overflow-y: auto; padding-bottom: 96px; }
-.bb-topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--topbar-bg); backdrop-filter: blur(10px); z-index: 30; }
+.bb-topbar { display: flex; align-items: center; justify-content: space-between; padding: calc(18px + env(safe-area-inset-top)) 20px 18px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--topbar-bg); backdrop-filter: blur(10px); z-index: 30; }
 .bb-view-toggle { display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md); padding: 4px; }
-.bb-view-toggle button { border: none; background: transparent; color: var(--muted); font-family: 'Heebo'; font-size: 13.5px; padding: 8px 14px; min-height: 36px; border-radius: var(--r-sm); cursor: pointer; transition: all .15s; }
+.bb-view-toggle button { border: none; background: transparent; color: var(--muted); font-family: var(--fb); font-size: 13.5px; padding: 8px 14px; min-height: 36px; border-radius: var(--r-sm); cursor: pointer; transition: all .15s; }
 .bb-view-toggle button.active { background: var(--gold); color: var(--on-gold); font-weight: 600; }
 
 /* ---------- buttons ---------- */
-.bb-btn { font-family: 'Heebo'; font-weight: 600; font-size: 15px; border-radius: var(--r-md); min-height: 44px; padding: 14px 20px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, opacity .12s, background .15s; }
+.bb-btn { font-family: var(--fb); font-weight: 600; font-size: 15px; border-radius: var(--r-md); min-height: 44px; padding: 14px 20px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, opacity .12s, background .15s; }
 .bb-btn:active { transform: scale(0.97); }
 .bb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.bb-btn-primary { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--on-gold); }
+.bb-btn-primary { background: var(--gold); color: var(--on-gold); }
 .bb-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
 .bb-btn-ghost { background: var(--bg-card); color: var(--cream); border: 1px solid var(--border-light); }
 .bb-btn-ghost:hover { background: var(--bg-hover); }
@@ -153,7 +157,7 @@ const CSS = `
 /* ---------- empty states ---------- */
 .bb-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 48px 24px; color: var(--muted); gap: 10px; }
 .bb-empty svg { color: var(--gold-dim); margin-bottom: 6px; }
-.bb-empty h4 { color: var(--cream); font-family: 'Frank Ruhl Libre'; font-size: 17px; margin: 0; }
+.bb-empty h4 { color: var(--cream); font-family: var(--fd); font-size: 28px; line-height: 1; margin: 0; }
 .bb-empty p { font-size: 13px; margin: 0; max-width: 260px; line-height: 1.6; }
 
 /* ---------- time slot grid ---------- */
@@ -170,41 +174,42 @@ const CSS = `
 .bb-date-strip::-webkit-scrollbar { display: none; }
 .bb-date-chip { min-width: 58px; flex-shrink: 0; text-align: center; padding: 10px 4px; border-radius: var(--r-md); border: 1.5px solid var(--border); background: var(--bg-card); cursor: pointer; transition: all .15s; }
 .bb-date-chip .dow { font-size: 12px; color: var(--muted); }
-.bb-date-chip .dnum { font-family: 'Frank Ruhl Libre'; font-size: 18px; font-weight: 700; margin-top: 2px; }
+.bb-date-chip .dnum { font-family: var(--fd); font-size: 24px; line-height: 1; font-weight: 700; margin-top: 2px; }
 .bb-date-chip.selected { background: var(--gold); border-color: var(--gold); }
 .bb-date-chip.selected .dow, .bb-date-chip.selected .dnum { color: var(--on-gold); }
 
 /* ---------- form fields ---------- */
 .bb-field { margin-bottom: 16px; }
 .bb-field label { display: block; font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
-.bb-field input, .bb-field textarea { width: 100%; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; color: var(--cream); font-family: 'Heebo'; font-size: 16px; transition: border-color .15s; }
+.bb-field input, .bb-field textarea { width: 100%; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; color: var(--cream); font-family: var(--fb); font-size: 16px; transition: border-color .15s; }
 .bb-field input:focus, .bb-field textarea:focus { outline: none; border-color: var(--gold); }
 .bb-field.error input { border-color: var(--danger); }
 .bb-field input[type="date"] { min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
 
 .bb-modal.bb-qb { padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); max-height: 94dvh; display: flex; flex-direction: column; gap: 10px; }
+.bb-modal h3 { margin: 0; }
 .bb-qb-head { display: flex; justify-content: space-between; align-items: center; }
 .bb-qb-name { margin: 0; position: relative; }
 .bb-qb-clear { position: absolute; left: 0; top: 0; height: 100%; width: 44px; background: none; border: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .bb-qb-clients { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .bb-qb-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.bb-qb-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
-.bb-qb-chip, .bb-qb-slot { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: 'Heebo'; cursor: pointer; padding: 0 4px; }
+.bb-qb-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.bb-qb-chip, .bb-qb-slot { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: var(--fb); cursor: pointer; padding: 0 4px; }
 .bb-qb-chip { min-height: 38px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-qb-chip.day { min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; line-height: 1.25; }
 .bb-qb-chip.day span { font-size: 12px; opacity: 0.8; }
 .bb-qb-chip.day input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
-.bb-qb-slot { min-height: 44px; font-size: 14px; padding: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bb-qb-slot { min-height: 46px; font-family: var(--fd); font-size: clamp(17px, 5.3vw, 22px); padding: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bb-qb-slot:disabled { opacity: 0.35; text-decoration: line-through; cursor: default; }
 .bb-qb-chip.on, .bb-qb-slot.on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .bb-qb-extra { display: flex; align-items: center; gap: 12px; min-height: 40px; }
 .bb-qb-extra label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-.bb-qb-extra label input { width: 54px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: 'Heebo'; font-size: 16px; padding: 7px 4px; text-align: center; }
+.bb-qb-extra label input { width: 54px; background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: var(--fb); font-size: 16px; padding: 7px 4px; text-align: center; }
 .bb-qb-extra > :first-child { margin-inline-end: auto; }
-.bb-qb-link { background: none; border: none; color: var(--gold-bright); font-family: 'Heebo'; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; cursor: pointer; }
+.bb-qb-link { background: none; border: none; color: var(--gold-bright); font-family: var(--fb); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; cursor: pointer; }
 .bb-fin-lock { max-width: 300px; margin: 24px auto 0; text-align: center; }
 .bb-fin-lock-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--gold-wash); display: grid; place-items: center; margin: 0 auto 12px; }
-.bb-fin-lock h3 { font-size: 20px; margin: 0 0 4px; }
+.bb-fin-lock h3 { font-size: 34px; margin: 0 0 4px; }
 .bb-fin-lock p { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
 .bb-fin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 22px; }
 .bb-fin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gold); }
@@ -212,7 +217,7 @@ const CSS = `
 .bb-fin-dots.shake { animation: bb-fin-shake .4s; }
 @keyframes bb-fin-shake { 0%,100% { transform: translateX(0); } 25%,75% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
 .bb-fin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.bb-fin-keys button { height: 60px; border-radius: var(--r-md); background: var(--bg-card); border: 1.5px solid var(--border); color: var(--cream); font-family: 'Heebo'; font-size: 22px; font-weight: 600; cursor: pointer; }
+.bb-fin-keys button { height: 60px; border-radius: var(--r-md); background: var(--bg-card); border: 1.5px solid var(--border); color: var(--cream); font-family: var(--fb); font-size: 22px; font-weight: 600; cursor: pointer; }
 .bb-fin-keys button:active { background: var(--gold-wash); }
 .bb-fin-keys button:disabled { opacity: 0.4; }
 .bb-fin-keys button.del { font-size: 14px; font-weight: 500; background: none; border-color: transparent; color: var(--muted); }
@@ -222,7 +227,7 @@ const CSS = `
 .bb-honeypot { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; pointer-events: none; }
 
 /* ---------- toasts ---------- */
-.bb-toast-wrap { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 40px); max-width: 440px; }
+.bb-toast-wrap { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; width: calc(100% - 40px); max-width: 440px; }
 @keyframes bb-toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .bb-toast { animation: bb-toast-in .25s ease; background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
 .bb-toast.success { border-color: rgba(111,174,139,0.35); }
@@ -237,10 +242,64 @@ const CSS = `
 @keyframes bb-shine { 0% { box-shadow: 0 0 0 0 rgba(198,161,91,0.4); } 100% { box-shadow: 0 0 0 26px rgba(198,161,91,0); } }
 .bb-shine-ring { position: absolute; inset: 0; border-radius: 50%; animation: bb-shine 1.2s ease-out; }
 
+/* ---------- admin shell: a color field on top (what is happening now), navigation under the thumb ---------- */
+.bb-head { background: var(--head); color: var(--head-ink); padding: calc(16px + env(safe-area-inset-top)) 18px 18px; }
+.bb-head-row { display: flex; align-items: flex-end; gap: 12px; }
+.bb-head h1 { font-size: 60px; margin: 0; line-height: .9; }
+.bb-head h1.long { font-size: 48px; }
+.bb-head .sub { flex: 1; font-size: 15.5px; color: var(--head-muted); padding-bottom: 3px; min-width: 0; }
+.bb-head .bb-icon-btn { color: var(--head-ink); align-self: flex-start; min-width: 44px; min-height: 44px; }
+.bb-head .bb-icon-btn:hover { background: rgba(127,127,127,.2); color: var(--head-ink); }
+.bb-now { margin-top: 18px; }
+.bb-now-who { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.bb-now-who > :first-child { font-size: 44px; line-height: .95; background: none; border: none; color: inherit; padding: 0; text-align: start; min-width: 0; }
+.bb-now-who span.left { font-size: 15px; color: var(--head-muted); white-space: nowrap; padding-bottom: 3px; }
+.bb-now p { margin: 10px 0 0; font-size: 16px; }
+.bb-now .bb-btn { width: 100%; margin-top: 14px; min-height: 54px; font-size: 18px; }
+.bb-pole { height: 14px; border-radius: 7px; margin-top: 12px; overflow: hidden; background: rgba(127,127,127,.35); }
+.bb-pole i { display: block; height: 100%; min-width: 14px; border-radius: 7px; background: repeating-linear-gradient(-55deg, var(--p1) 0 9px, var(--p2) 9px 18px, var(--p3) 18px 27px, var(--p2) 27px 36px); background-size: 43.95px 100%; animation: bb-pole 2.4s linear infinite; }
+@keyframes bb-pole { to { background-position: 43.95px 0; } }
+
+.bb-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--bg-elevated); border-top: 1px solid var(--border); }
+.bb-nav > div { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr) 68px; align-items: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.bb-nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 0; background: none; border: none; color: var(--muted); font-family: var(--fb); font-size: 13px; font-weight: 600; cursor: pointer; }
+.bb-nav button.on { color: var(--gold-bright); }
+.bb-nav button.add { width: 54px; height: 54px; margin: 0 auto; border-radius: 16px; background: var(--gold); color: var(--on-gold); }
+.bb-nav button.add:active { transform: scale(.94); }
+.bb-nav .bb-tab-count { position: absolute; top: 0; left: 50%; margin-left: -24px; }
+
+.bb-day { padding: 0 18px; }
+.bb-day-row { display: grid; grid-template-columns: 82px 1fr auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.bb-day-row .t { font-family: var(--fd); font-weight: 700; font-size: 35px; line-height: 1; font-variant-numeric: tabular-nums; }
+.bb-day-row .who { background: none; border: none; padding: 0; color: inherit; font-family: var(--fb); text-align: start; min-width: 0; min-height: 44px; cursor: pointer; }
+.bb-day-row .who b { display: block; font-size: 18px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-day-row .who small { display: block; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-day-row.done .t, .bb-day-row.done b { color: var(--muted); font-weight: 600; }
+.bb-day-row .tag { font-size: 14px; font-weight: 600; color: var(--success); }
+.bb-day-row .tag.owe { color: var(--warning); }
+.bb-round { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--border-light); background: var(--bg-card); color: var(--cream); display: grid; place-items: center; cursor: pointer; }
+.bb-round:active { background: var(--gold); color: var(--on-gold); }
+.bb-free { display: flex; width: 100%; align-items: center; justify-content: space-between; margin: 10px 0; padding: 0 14px; min-height: 46px; background: var(--bg-card); border: 1.5px dashed var(--border-light); border-radius: var(--r-sm); font-family: var(--fb); font-size: 15px; color: var(--muted); cursor: pointer; }
+.bb-free b { color: var(--gold-bright); }
+
+.bb-more button { display: flex; width: 100%; align-items: center; gap: 14px; min-height: 60px; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--cream); font-family: var(--fb); font-size: 18px; font-weight: 600; text-align: start; padding: 0; cursor: pointer; }
+.bb-more button svg { color: var(--muted); }
+.bb-more button small { margin-inline-start: auto; font-size: 15px; font-weight: 400; color: var(--muted); }
+
+.bb-facts { display: flex; gap: 24px; padding: 14px 0; margin: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.bb-facts b { display: block; font-family: var(--fd); font-size: 36px; line-height: 1; }
+.bb-facts span { font-size: 14px; color: var(--muted); }
+.bb-pays { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bb-pays button { min-height: 84px; border-radius: var(--r-md); border: 1.5px solid var(--border); background: var(--bg-card); color: var(--cream); font-family: var(--fb); font-weight: 700; font-size: 18px; cursor: pointer; }
+.bb-pays button:active { background: var(--gold); color: var(--on-gold); }
+.bb-sum { display: flex; align-items: center; gap: 4px; font-family: var(--fd); font-size: 56px; font-weight: 700; line-height: 1; }
+.bb-sum input { background: none; border: none; border-bottom: 2px dashed var(--border-light); border-radius: 0; color: inherit; font: inherit; padding: 0; text-align: start; direction: ltr; }
+.bb-textlink { background: none; border: none; color: var(--muted); font-family: var(--fb); font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 6px; cursor: pointer; }
+
 /* ---------- admin nav ---------- */
 .bb-admin-tabs { display: flex; gap: 4px; padding: 10px 16px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; position: sticky; top: 0; background: var(--bg); z-index: 20; }
 .bb-admin-tabs::-webkit-scrollbar { display: none; }
-.bb-admin-tab { display: flex; align-items: center; gap: 6px; padding: 8px 14px; min-height: var(--tap); border-radius: var(--r-sm); background: transparent; border: none; color: var(--muted); font-family: 'Heebo'; font-size: 14.5px; cursor: pointer; white-space: nowrap; transition: all .15s; }
+.bb-admin-tab { display: flex; align-items: center; gap: 6px; padding: 8px 14px; min-height: var(--tap); border-radius: var(--r-sm); background: transparent; border: none; color: var(--muted); font-family: var(--fb); font-size: 14.5px; cursor: pointer; white-space: nowrap; transition: all .15s; }
 .bb-admin-tab.active { background: var(--gold-wash); color: var(--gold-bright); font-weight: 600; }
 .bb-wk-col { container-type: inline-size; }
 @container (max-width: 74px) { .bb-wk-time { display: none; } }
@@ -251,7 +310,7 @@ const CSS = `
 .bb-pay-row:last-child { border-bottom: none; }
 .bb-pay-amount { display: flex; align-items: center; gap: 2px; background: var(--bg-elevated); border: 1.5px solid var(--border); border-radius: var(--r-sm); padding: 0 8px; height: 44px; }
 .bb-pay-amount:focus-within { border-color: var(--gold); }
-.bb-pay-amount input { width: 56px; background: transparent; border: none; outline: none; color: var(--cream); font-family: 'Heebo'; font-size: 17px; font-weight: 700; text-align: center; direction: ltr; }
+.bb-pay-amount input { width: 56px; background: transparent; border: none; outline: none; color: var(--cream); font-family: var(--fb); font-size: 17px; font-weight: 700; text-align: center; direction: ltr; }
 .bb-pay-v { width: 48px; height: 44px; border-radius: var(--r-sm); border: none; background: var(--success); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: transform .1s; }
 .bb-pay-v:active { transform: scale(0.92); }
 .bb-admin-tab:hover:not(.active) { background: var(--bg-card); color: var(--cream); }
@@ -260,7 +319,7 @@ const CSS = `
 .bb-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 16px; }
 .bb-summary-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 12px; }
 .bb-summary-card .label { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
-.bb-summary-card .value { font-family: 'Frank Ruhl Libre'; font-size: 22px; font-weight: 700; color: var(--gold-bright); }
+.bb-summary-card .value { font-family: var(--fd); font-size: 32px; line-height: 1; font-weight: 700; color: var(--cream); }
 
 /* ---------- generic table-ish rows ---------- */
 .bb-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 12px; min-height: 64px; }
@@ -274,12 +333,12 @@ const CSS = `
 }
 .bb-row.st-confirmed { box-shadow: inset -3px 0 0 var(--success); }
 .bb-row.st-pending { box-shadow: inset -3px 0 0 var(--warning); }
-.bb-row.st-done { box-shadow: inset -3px 0 0 var(--gold); }
+.bb-row.st-done { box-shadow: inset -3px 0 0 var(--done, var(--gold)); }
 .bb-row.st-cancelled { box-shadow: inset -3px 0 0 var(--danger); opacity: 0.6; }
-.bb-status-select { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: 'Heebo'; font-size: 13px; font-weight: 600; padding: 8px 10px; min-height: var(--tap); }
+.bb-status-select { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--cream); font-family: var(--fb); font-size: 13px; font-weight: 600; padding: 8px 10px; min-height: var(--tap); }
 .bb-status-select.st-confirmed { color: var(--success); border-color: var(--success-wash); background: var(--success-wash); }
 .bb-status-select.st-pending { color: var(--warning); border-color: var(--warning-wash); background: var(--warning-wash); }
-.bb-status-select.st-done { color: var(--gold-bright); border-color: var(--gold-wash); background: var(--gold-wash); }
+.bb-status-select.st-done { color: var(--done, var(--gold-bright)); border-color: var(--gold-wash); background: var(--done-wash, var(--gold-wash)); }
 .bb-status-select.st-cancelled { color: var(--danger); border-color: var(--danger-wash); background: var(--danger-wash); }
 .bb-row:last-child { border-bottom: none; }
 .bb-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--gold-wash); color: var(--gold-bright); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
@@ -289,7 +348,7 @@ const CSS = `
 .bb-badge.confirmed { background: var(--success-wash); color: var(--success); }
 .bb-badge.pending { background: var(--warning-wash); color: var(--warning); }
 .bb-badge.cancelled { background: var(--danger-wash); color: var(--danger); }
-.bb-badge.done { background: var(--gold-wash); color: var(--gold-bright); }
+.bb-badge.done { background: var(--done-wash, var(--gold-wash)); color: var(--done, var(--gold-bright)); }
 .bb-badge.sent { background: var(--success-wash); color: var(--success); }
 .bb-badge.failed { background: var(--danger-wash); color: var(--danger); }
 .bb-badge.retrying { background: var(--warning-wash); color: var(--warning); }
@@ -309,7 +368,7 @@ const CSS = `
 .bb-mono-num { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bb-toast, .bb-success-circle, .bb-modal, .bb-skel, .bb-pulse-dot.ok { animation: none !important; }
+  .bb-toast, .bb-success-circle, .bb-modal, .bb-skel, .bb-pulse-dot.ok, .bb-pole i { animation: none !important; }
 }
 `;
 
@@ -515,7 +574,7 @@ function FieldError({ msg }) {
    renders AM/PM on some browsers/locales; Israel uses the 24-hour clock. */
 const TIME24_HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const TIME24_MINUTES = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"];
-const timeSelectStyle = { background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--cream)", padding: "8px 6px", fontSize: 13, fontFamily: "Heebo" };
+const timeSelectStyle = { background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--cream)", padding: "8px 6px", fontSize: 13, fontFamily: "var(--fb)" };
 
 function Time24Input({ value, onChange }) {
   const [h, m] = (value || "00:00").split(":");
@@ -729,22 +788,25 @@ const THEMES = {
       "--gold-wash": "rgba(201, 162, 90, 0.12)", "--cream": "#EFE7D6",
       "--muted": "#A9B5A6", "--muted-dim": "#87958A",
       "--on-gold": "#1A1509", "--topbar-bg": "rgba(15, 33, 26, 0.92)",
+      "--head": "#1D4233", "--head-muted": "#B4C6B8", "--p3": "#3E7A60",
     },
   },
   barber: {
     label: "ברבר קלאסי (בהיר)",
-    swatch: "linear-gradient(135deg, #F2EBDD 33%, #8B1E1E 33% 66%, #1F3A5F 66%)",
+    swatch: "linear-gradient(135deg, #FFFFFF 33%, #C4232B 33% 66%, #17284A 66%)",
     vars: {
-      "--bg": "#F2EBDD", "--bg-elevated": "#F8F3E9", "--bg-card": "#FFFDF8", "--bg-hover": "#EBE2D1",
-      "--border": "#E0D6C3", "--border-light": "#CFC2AA",
-      "--gold": "#8B1E1E", "--gold-bright": "#6E1414", "--gold-dim": "#B86A6A",
-      "--gold-wash": "rgba(139, 30, 30, 0.08)", "--cream": "#1C1C1C",
-      "--muted": "#5E574C", "--muted-dim": "#776F62",
-      "--success": "#2E6B4A", "--success-wash": "rgba(46, 107, 74, 0.1)",
-      "--danger": "#A32626", "--danger-wash": "rgba(163, 38, 38, 0.08)",
-      "--warning": "#A0601A", "--warning-wash": "rgba(160, 96, 26, 0.1)",
-      "--on-gold": "#FFFFFF", "--topbar-bg": "rgba(242, 235, 221, 0.92)",
-      "--accent-2": "#1F3A5F", "--on-accent-2": "#FFFFFF",
+      "--bg": "#FFFFFF", "--bg-elevated": "#FFFFFF", "--bg-card": "#F5F7F9", "--bg-hover": "#E6EAEF",
+      "--border": "#DDE2E9", "--border-light": "#C3CCD7",
+      "--gold": "#C4232B", "--gold-bright": "#B31D25", "--gold-dim": "#C98085",
+      "--gold-wash": "rgba(196, 35, 43, 0.08)", "--cream": "#131A26",
+      "--muted": "#586273", "--muted-dim": "#677181",
+      "--success": "#1B7A4E", "--success-wash": "rgba(27, 122, 78, 0.1)",
+      "--danger": "#B3261E", "--danger-wash": "rgba(179, 38, 30, 0.08)",
+      "--warning": "#9A5B00", "--warning-wash": "rgba(154, 91, 0, 0.1)",
+      "--on-gold": "#FFFFFF", "--topbar-bg": "rgba(255, 255, 255, 0.94)",
+      "--accent-2": "#17284A", "--on-accent-2": "#FFFFFF", "--done": "#2B4A86", "--done-wash": "rgba(43, 74, 134, 0.12)",
+      "--head": "#17284A", "--head-ink": "#FFFFFF", "--head-muted": "#B9C4D9",
+      "--p1": "#C4232B", "--p2": "#FFFFFF", "--p3": "#4F74B8",
       "--series-1": "#2a78d6", "--series-2": "#eb6834", "--series-3": "#1baf7a",
       "--series-4": "#eda100", "--series-5": "#e87ba4", "--series-6": "#008300", "--series-7": "#6250d6",
       "--exp-1": "#C8443A", "--exp-2": "#8F2C25", "--exp-3": "#E58A80", "--exp-4": "#6B211C", "--exp-5": "#F0B4AC", "--exp-6": "#B8644F",
@@ -760,6 +822,7 @@ const THEMES = {
       "--gold-wash": "rgba(201, 120, 47, 0.12)", "--cream": "#F4E9DC",
       "--muted": "#B9A491", "--muted-dim": "#94806E",
       "--on-gold": "#1A0E05", "--topbar-bg": "rgba(23, 16, 11, 0.92)",
+      "--head": "#40240F", "--head-muted": "#D5B99D", "--p3": "#7D4A22",
     },
   },
 };
@@ -957,6 +1020,8 @@ export default function BarberApp() {
   }
 
   const themeVars = THEMES[themeId]?.vars || THEMES.gold.vars;
+  // the strip behind the phone's clock and the overscroll area follow the theme
+  useEffect(() => { document.body.style.background = themeVars["--bg"]; }, [themeId]);
 
   return (
     <ErrorBoundary>
@@ -1050,7 +1115,7 @@ function LandingScreen({ businessName, logo, onChooseClient, onChooseAdmin }) {
             <Scissors size={28} color="var(--gold-bright)" />
           </div>
         )}
-        <h1 className="bb-serif" style={{ fontSize: 26, fontWeight: 700, color: "var(--gold-bright)", margin: 0 }}>{businessName}</h1>
+        <h1 className="bb-serif" style={{ fontSize: 42, fontWeight: 700, color: "var(--gold-bright)", margin: 0 }}>{businessName}</h1>
         <p style={{ color: "var(--muted)", fontSize: 13.5, marginBottom: 40 }}>ברוכים הבאים</p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%", maxWidth: 300 }}>
@@ -1173,7 +1238,7 @@ function AdminServerLogin({ defaultEmail, onSuccess, onClose }) {
             <Lock size={22} color="var(--gold-bright)" />
           </div>
         </div>
-        <h3 className="bb-serif" style={{ fontSize: 17, marginBottom: 4, textAlign: "center" }}>חיבור מאובטח לשרת</h3>
+        <h3 className="bb-serif" style={{ fontSize: 27, marginBottom: 4, textAlign: "center" }}>חיבור מאובטח לשרת</h3>
         <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 18, textAlign: "center", lineHeight: 1.6 }}>
           פעם אחת בכל טלפון. אחרי זה מספיק הקוד או זיהוי הפנים.
         </p>
@@ -1278,7 +1343,7 @@ function PinGate({ onSuccess, onClose }) {
         </div>
         {offerBio ? (
           <>
-            <h3 className="bb-serif" style={{ fontSize: 17, marginBottom: 6 }}>להיכנס בפעם הבאה עם זיהוי פנים?</h3>
+            <h3 className="bb-serif" style={{ fontSize: 27, marginBottom: 6 }}>להיכנס בפעם הבאה עם זיהוי פנים?</h3>
             <p style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 18, lineHeight: 1.6 }}>
               Face ID באייפון, או טביעת אצבע / זיהוי פנים באנדרואיד.<br />הקוד ימשיך לעבוד תמיד.
             </p>
@@ -1290,7 +1355,7 @@ function PinGate({ onSuccess, onClose }) {
           </>
         ) : (
         <>
-        <h3 className="bb-serif" style={{ fontSize: 17, marginBottom: 4 }}>כניסת מנהל</h3>
+        <h3 className="bb-serif" style={{ fontSize: 27, marginBottom: 4 }}>כניסת מנהל</h3>
         <p style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: bioSaved ? 12 : 20 }}>הזינו את קוד הגישה</p>
 
         {bioSaved && (
@@ -1609,7 +1674,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
 
         {step === 1 && (
           <>
-            <h2 className="bb-serif" style={{ fontSize: 22, marginBottom: 4 }}>בחרו שירות</h2>
+            <h2 className="bb-serif" style={{ fontSize: 35, marginBottom: 4 }}>בחרו שירות</h2>
             <p style={{ color: "var(--muted)", fontSize: 13.5, marginBottom: 18 }}>כל השירותים שלנו, במחיר קבוע וזמן מדויק</p>
             {services.length === 0 ? (
               <EmptyState icon={Scissors} title="אין שירותים זמינים" subtitle="נראה שעדיין לא הוגדרו שירותים להזמנה. נסו שוב מאוחר יותר." />
@@ -1627,7 +1692,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
                         <Clock size={12} /> {s.duration} דק׳
                       </div>
                     </div>
-                    <div className="bb-serif" style={{ color: "var(--gold-bright)", fontSize: 17, fontWeight: 700 }}>
+                    <div className="bb-serif" style={{ color: "var(--gold-bright)", fontSize: 27, fontWeight: 700 }}>
                       ₪{s.price}
                     </div>
                   </div>
@@ -1639,7 +1704,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
 
         {step === 2 && (
           <>
-            <h2 className="bb-serif" style={{ fontSize: 22, marginBottom: 4 }}>בחרו תאריך ושעה</h2>
+            <h2 className="bb-serif" style={{ fontSize: 35, marginBottom: 4 }}>בחרו תאריך ושעה</h2>
             <p style={{ color: "var(--muted)", fontSize: 13.5, marginBottom: 14 }}>{selectedService?.name}</p>
 
             {nearestFree && (
@@ -1713,7 +1778,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
 
         {step === 3 && (
           <>
-            <h2 className="bb-serif" style={{ fontSize: 22, marginBottom: 4 }}>פרטים אישיים</h2>
+            <h2 className="bb-serif" style={{ fontSize: 35, marginBottom: 4 }}>פרטים אישיים</h2>
             <p style={{ color: "var(--muted)", fontSize: 13.5, marginBottom: 18 }}>
               {selectedService?.name} · {DOW_FULL_HE[selectedDate?.getDay()]} {selectedDate?.getDate()}/{selectedDate?.getMonth() + 1} · {selectedTime}
             </p>
@@ -1747,7 +1812,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
 
         {step === 4 && (
           <>
-            <h2 className="bb-serif" style={{ fontSize: 22, marginBottom: 16 }}>אישור הזמנה</h2>
+            <h2 className="bb-serif" style={{ fontSize: 35, marginBottom: 16 }}>אישור הזמנה</h2>
             <div className="bb-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <SummaryRow icon={Scissors} label="שירות" value={`${selectedService?.name} · ₪${selectedService?.price}`} />
               <SummaryRow icon={Calendar} label="תאריך" value={`${DOW_FULL_HE[selectedDate?.getDay()]}, ${selectedDate?.getDate()}/${selectedDate?.getMonth() + 1}`} />
@@ -1777,7 +1842,7 @@ function ClientView({ businessName, logo, services, appointments, weeklyHours, s
                 <Check size={40} strokeWidth={2.5} />
               </div>
             </div>
-            <h2 className="bb-serif" style={{ fontSize: 23, marginTop: 22, marginBottom: 6 }}>הבקשה נשלחה!</h2>
+            <h2 className="bb-serif" style={{ fontSize: 37, marginTop: 22, marginBottom: 6 }}>הבקשה נשלחה!</h2>
             <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 12 }}>
               {selectedService?.name} · {DOW_FULL_HE[selectedDate?.getDay()]} {selectedDate?.getDate()}/{selectedDate?.getMonth() + 1} בשעה {selectedTime}
             </p>
@@ -1949,16 +2014,17 @@ function SummaryRow({ icon: Icon, label, value }) {
    ADMIN VIEW
    ============================================================================ */
 const ADMIN_TABS = [
-  { id: "dashboard", label: "דשבורד", icon: Home },
-  { id: "appointments", label: "תורים", icon: CalendarClock, accent: true },
-  { id: "unpaid", label: "לתשלום", icon: Banknote },
-  { id: "journal", label: "יומן", icon: BookOpen },
-  { id: "finance", label: "כספים", icon: Wallet },
+  { id: "dashboard", label: "היום", icon: Home, main: true },
+  { id: "appointments", label: "תורים", icon: CalendarDays, main: true },
+  { id: "unpaid", label: "לתשלום", icon: Banknote, main: true },
+  { id: "finance", label: "כספים", icon: Wallet, main: true },
+  { id: "more", label: "עוד", icon: List, main: true },
   { id: "clients", label: "לקוחות", icon: Users },
+  { id: "journal", label: "יומן", icon: BookOpen },
   { id: "services", label: "שירותים", icon: Scissors },
   { id: "hours", label: "שעות פעילות", icon: Clock },
   { id: "activity", label: "פעילות", icon: Activity },
-  { id: "settings", label: "הגדרות", icon: Settings },
+  { id: "settings", label: "הגדרות וגיבוי", icon: Settings },
 ];
 
 /* Extra code before the money screens. Same 4 digits as the admin login. */
@@ -2007,11 +2073,8 @@ function FinanceLock({ title = "הכספים נעולים", onUnlock }) {
 }
 
 function AdminView(props) {
-  const { businessName, setBusinessName, appointments, setAppointments, clients, services, activityLog, notificationLog, adminNotifications, setAdminNotifications, pushToast, logActivity, onLock } = props;
-  const overdueUnpaidCount = useMemo(
-    () => appointments.filter((a) => isUnpaid(a) && apptDateTime(a).getTime() <= Date.now()).length,
-    [appointments]
-  );
+  const { businessName, setBusinessName, appointments, setAppointments, clients, setClients, services, activityLog, notificationLog, adminNotifications, setAdminNotifications, pushToast, logActivity, onLock } = props;
+  const overdue = appointments.filter((a) => isUnpaid(a) && (a.servedAt || apptDateTime(a).getTime() <= Date.now()));
   const [tab, setTab] = useState("dashboard");
   const [financeOpen, setFinanceOpen] = useState(false);
   useEffect(() => {
@@ -2025,7 +2088,9 @@ function AdminView(props) {
   }, []);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(businessName);
-  const [loadingTab, setLoadingTab] = useState(false);
+  const [booking, setBooking] = useState(null); // null | {} | { date, time, client }
+  const [sheet, setSheet] = useState(null); // client card: { client?, name, appt? }
+  const [editingAppt, setEditingAppt] = useState(null);
   const [bellOpen, setBellOpen] = useState(false);
   const [popupNotif, setPopupNotif] = useState(null);
   const prevTopNotifId = useRef(adminNotifications?.[0]?.id ?? null);
@@ -2076,11 +2141,63 @@ function AdminView(props) {
     setAdminNotifications((ns) => ns.map((n) => (n.read ? n : { ...n, read: true })));
   }
 
-  useEffect(() => {
-    setLoadingTab(true);
-    const t = setTimeout(() => setLoadingTab(false), 350);
-    return () => clearTimeout(t);
-  }, [tab]);
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
+
+  function writeAppt(updated) {
+    setAppointments((as) => as.map((a) => (a.id === updated.id ? updated : a)));
+    remoteInsertRow("appointments", updated).then((res) => {
+      if (!res.ok) pushToast && pushToast(`⚠️ השמירה נכשלה: ${res.reason}`, { type: "danger", duration: 10000 });
+    });
+  }
+
+  // admin-initiated booking — creates the appointment and, if needed, a
+  // matching client record (existing client picked, matched by phone, or new)
+  function createAppt(data) {
+    const { existingClientId, ...apptFields } = data;
+    let clientId = existingClientId || null;
+
+    if (!clientId && apptFields.phone) {
+      const existing = clients.find((c) => c.phone === apptFields.phone);
+      if (existing) clientId = existing.id;
+    }
+    const clash = appointments.some(
+      (a) => a.date === apptFields.date && a.time === apptFields.time && a.status !== "cancelled"
+    );
+    if (clash) {
+      pushToast && pushToast("קיים כבר תור בשעה הזו — בחרו שעה אחרת", { type: "danger" });
+      return;
+    }
+
+    if (!clientId) {
+      clientId = uid();
+      setClients((cs) => [
+        { id: clientId, name: apptFields.clientName, phone: apptFields.phone || "", note: "", defaultDuration: apptFields.duration || DEFAULT_APPT_DURATION },
+        ...cs,
+      ]);
+    }
+
+    const newAppt = { id: uid(), clientId, ...apptFields, createdAt: Date.now() };
+    setAppointments((appts) => [...appts, newAppt]);
+    // verified server write — loud failure instead of silent data loss
+    remoteInsertRow("appointments", newAppt).then((res) => {
+      if (!res.ok) pushToast && pushToast(`⚠️ השמירה נכשלה: ${res.reason}`, { type: "danger", duration: 10000 });
+    });
+    logActivity(`תור נקבע ידנית עבור ${apptFields.clientName} · ${apptFields.date} ${apptFields.time}`);
+    setBooking(null);
+  }
+
+  function deleteAppt(appt) {
+    setAppointments((as) => as.filter((a) => a.id !== appt.id));
+    logActivity(`נמחק תור לצמיתות: ${appt.clientName} · ${appt.date} ${appt.time}`);
+    const toastId = pushToast(`התור של ${appt.clientName} נמחק`, { type: "danger", undoable: true });
+    if (props.undoStash) props.undoStash.current[toastId] = () => setAppointments((as) => [...as, appt]);
+  }
+
+  // the client behind an appointment (older rows may carry only a name)
+  function openClient(appt) {
+    const client = clients.find((c) => c.id === appt.clientId) || clients.find((c) => normName(c.name) === normName(appt.clientName));
+    setSheet({ clientId: client?.id || null, name: client?.name || appt.clientName, apptId: appt.id });
+  }
 
   function saveName() {
     if (nameDraft.trim()) {
@@ -2090,57 +2207,97 @@ function AdminView(props) {
     setEditingName(false);
   }
 
+  const tabInfo = ADMIN_TABS.find((t) => t.id === tab);
+  const thisMonth = fmtDateKey(new Date()).slice(0, 7);
+  const head = (() => {
+    if (tab === "unpaid") {
+      const sum = overdue.reduce((n, a) => n + apptPrice(a, services), 0);
+      return overdue.length
+        ? { title: `₪${sum.toLocaleString("he-IL")} לגבות`, sub: overdue.length === 1 ? "תור אחד" : `${overdue.length} תורים` }
+        : { title: "כולם שילמו", sub: "" };
+    }
+    if (tab === "finance" && financeOpen) {
+      const sum = appointments.filter((a) => a.status === "done" && monthKeyOf(a.date) === thisMonth).reduce((n, a) => n + (Number(a.price) || 0), 0);
+      return { title: `₪${sum.toLocaleString("he-IL")}`, sub: `הכנסות ב${MONTHS_HE_FULL[new Date().getMonth()]}` };
+    }
+    return { title: tabInfo.label, sub: "" };
+  })();
+
+  const bell = (
+    <div style={{ position: "relative", alignSelf: "flex-start" }}>
+      <button className="bb-icon-btn" onClick={openBell} aria-label="התראות" style={{ position: "relative" }}>
+        <Bell size={23} />
+        {unreadCount > 0 && (
+          <span style={{ position: "absolute", top: 2, left: 2, background: "var(--danger)", color: "#fff", fontSize: 12, fontWeight: 700, borderRadius: 10, minWidth: 18, height: 18, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
+      </button>
+      {bellOpen && (
+        <div style={{ color: "var(--cream)" }}>
+          <NotificationPanel notifications={adminNotifications} appointments={appointments} onDecide={decideAppointment} onClose={() => setBellOpen(false)} />
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="bb-admin-app">
-      <div className="bb-topbar" style={{ maxWidth: 900, margin: "0 auto" }}>
-        {editingName ? (
-          <div style={{ display: "flex", gap: 8, alignItems: "center", flex: 1 }}>
-            <input
-              autoFocus
-              value={nameDraft}
-              onChange={(e) => setNameDraft(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && saveName()}
-              style={{ background: "var(--bg-card)", border: "1.5px solid var(--gold)", borderRadius: 8, padding: "6px 10px", color: "var(--cream)", fontFamily: "Frank Ruhl Libre", fontSize: 16, flex: 1 }}
-            />
-            <button className="bb-icon-btn" onClick={saveName}><Check size={18} color="var(--success)" /></button>
-            <button className="bb-icon-btn" onClick={() => { setEditingName(false); setNameDraft(businessName); }}><X size={18} /></button>
+      {tab === "dashboard" ? (
+        <TodayTab
+          {...props}
+          bell={bell}
+          writeAppt={writeAppt}
+          onBook={setBooking}
+          onOpenClient={openClient}
+          showMoney={financeOpen}
+          onShowMoney={() => setTab("finance")}
+          onOpenBackup={() => setTab("settings")}
+        />
+      ) : (
+        <>
+          <div className="bb-head">
+            <div className="bb-head-row">
+              {!tabInfo.main && (
+                <button className="bb-icon-btn" onClick={() => setTab("more")} aria-label="חזרה"><ChevronRight size={26} /></button>
+              )}
+              <h1 className={`bb-serif ${head.title.length > 9 ? "long" : ""}`}>{head.title}</h1>
+              <span className="sub">{head.sub}</span>
+              {bell}
+            </div>
           </div>
-        ) : (
-          <div
-            className="bb-serif"
-            style={{ fontSize: 18, fontWeight: 700, color: "var(--gold-bright)", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}
-            onClick={() => setEditingName(true)}
-          >
-            {businessName}
-            <Pencil size={13} color="var(--muted)" />
-          </div>
-        )}
-        <button
-          className="bb-btn bb-btn-ghost bb-btn-sm"
-          onClick={onLock}
-          title="התנתקות וחזרה למסך הפתיחה"
-        >
-          <Lock size={14} /> התנתקות
-        </button>
-        <div style={{ position: "relative" }}>
-          <button className="bb-icon-btn" onClick={openBell} title="התראות" style={{ position: "relative" }}>
-            <Bell size={19} />
-            {unreadCount > 0 && (
-              <span style={{ position: "absolute", top: -2, left: -2, background: "var(--danger)", color: "#fff", fontSize: 12, fontWeight: 700, borderRadius: 10, minWidth: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>
-                {unreadCount > 9 ? "9+" : unreadCount}
-              </span>
+          <div style={{ padding: "16px 0 0" }}>
+            {tab === "finance" && (financeOpen ? <FinanceTab {...props} /> : <FinanceLock onUnlock={() => setFinanceOpen(true)} />)}
+            {tab === "appointments" && <AppointmentsTab {...props} onBook={setBooking} />}
+            {tab === "unpaid" && <UnpaidTab {...props} onOpenClient={openClient} />}
+            {tab === "journal" && <JournalTab {...props} />}
+            {tab === "clients" && <ClientsTab {...props} />}
+            {tab === "services" && <ServicesTab {...props} />}
+            {tab === "hours" && <HoursTab {...props} />}
+            {tab === "activity" && <ActivityTab {...props} />}
+            {tab === "settings" && <SettingsTab {...props} financeOpen={financeOpen} onUnlockFinance={() => setFinanceOpen(true)} />}
+            {tab === "more" && (
+              <div className="bb-more" style={{ padding: "0 18px" }}>
+                {ADMIN_TABS.filter((t) => !t.main).map((t) => (
+                  <button key={t.id} onClick={() => setTab(t.id)}>
+                    <t.icon size={22} /> {t.label}{t.id === "clients" && <small>{clients.length}</small>}
+                  </button>
+                ))}
+                {editingName ? (
+                  <div className="bb-field" style={{ display: "flex", gap: 8, margin: "12px 0" }}>
+                    <input autoFocus value={nameDraft} aria-label="שם העסק" onChange={(e) => setNameDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveName()} />
+                    <button className="bb-btn bb-btn-primary bb-btn-sm" style={{ width: "auto", minHeight: 48 }} onClick={saveName}>שמירה</button>
+                  </div>
+                ) : (
+                  <button onClick={() => { setNameDraft(businessName); setEditingName(true); }}><Pencil size={22} /> שם העסק<small>{businessName}</small></button>
+                )}
+                <button onClick={onLock}><Lock size={22} /> התנתקות</button>
+              </div>
             )}
-          </button>
-          {bellOpen && (
-            <NotificationPanel
-              notifications={adminNotifications}
-              appointments={appointments}
-              onDecide={decideAppointment}
-              onClose={() => setBellOpen(false)}
-            />
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
+      <div style={{ height: "calc(110px + env(safe-area-inset-bottom))" }} />
 
       {popupNotif && (
         <NotificationPopup
@@ -2150,39 +2307,46 @@ function AdminView(props) {
         />
       )}
 
-      <div className="bb-admin-tabs">
-        {ADMIN_TABS.map((t) => (
-          <button key={t.id} className={`bb-admin-tab ${tab === t.id ? "active" : ""} ${t.accent ? "accent" : ""}`} onClick={() => setTab(t.id)}>
-            <t.icon size={15} /> {t.label}{t.id === "finance" && !financeOpen && <Lock size={12} />}
-            {t.id === "unpaid" && overdueUnpaidCount > 0 && (
-              <span className="bb-tab-count">{overdueUnpaidCount}</span>
-            )}
-          </button>
-        ))}
-      </div>
+      <nav className="bb-nav">
+        <div>
+          {ADMIN_TABS.filter((t) => t.main).map((t) => {
+            const on = tab === t.id || (t.id === "more" && !tabInfo.main);
+            return (
+              <button key={t.id} className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => { setTab(t.id); window.scrollTo(0, 0); }}>
+                <t.icon size={23} />{t.label}
+                {t.id === "unpaid" && overdue.length > 0 && <span className="bb-tab-count">{overdue.length}</span>}
+              </button>
+            );
+          })}
+          <button className="add" onClick={() => { vibrate(10); setBooking({}); }} aria-label="תור חדש"><Plus size={30} strokeWidth={2.6} /></button>
+        </div>
+      </nav>
 
-      <div style={{ padding: "4px 0 40px" }}>
-        {loadingTab ? (
-          <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-            <Skeleton h={70} />
-            <Skeleton h={70} />
-            <Skeleton h={70} />
-          </div>
-        ) : (
-          <>
-            {tab === "dashboard" && <DashboardTab {...props} showMoney={financeOpen} onShowMoney={() => setTab("finance")} onOpenBackup={() => setTab("settings")} />}
-            {tab === "finance" && (financeOpen ? <FinanceTab {...props} /> : <FinanceLock onUnlock={() => setFinanceOpen(true)} />)}
-            {tab === "appointments" && <AppointmentsTab {...props} />}
-            {tab === "unpaid" && <UnpaidTab {...props} />}
-            {tab === "journal" && <JournalTab {...props} />}
-            {tab === "clients" && <ClientsTab {...props} />}
-            {tab === "services" && <ServicesTab {...props} />}
-            {tab === "hours" && <HoursTab {...props} />}
-            {tab === "activity" && <ActivityTab {...props} />}
-            {tab === "settings" && <SettingsTab {...props} financeOpen={financeOpen} onUnlockFinance={() => setFinanceOpen(true)} />}
-          </>
-        )}
-      </div>
+      {sheet && (
+        <ClientSheet
+          key={sheet.clientId || sheet.name}
+          name={sheet.name}
+          client={clients.find((c) => c.id === sheet.clientId) || null}
+          appt={appointments.find((a) => a.id === sheet.apptId) || null}
+          appointments={appointments}
+          services={services}
+          onSaveClient={(patch) => { setClients((cs) => cs.map((c) => (c.id === sheet.clientId ? { ...c, ...patch } : c))); logActivity(`פרטי הלקוח ${sheet.name} עודכנו`); }}
+          onBook={(client) => { setSheet(null); setBooking({ client }); }}
+          onEditAppt={(a) => { setSheet(null); setEditingAppt(a); }}
+          onDeleteAppt={(a) => { setSheet(null); deleteAppt(a); }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {editingAppt && (
+        <EditAppointmentModal
+          appt={editingAppt}
+          services={services}
+          clients={clients}
+          onSave={(u) => { writeAppt(u); logActivity(`התור של ${u.clientName} עודכן ידנית`); setEditingAppt(null); }}
+          onClose={() => setEditingAppt(null)}
+        />
+      )}
+      {booking && <QuickBookModal initial={booking} services={services} clients={clients} appointments={appointments} onSave={createAppt} onClose={() => setBooking(null)} />}
     </div>
   );
 }
@@ -2281,59 +2445,92 @@ function NotificationPopup({ notif, onDecide, onClose }) {
 }
 
 /* ---------- DASHBOARD ---------- */
-function DashboardTab({ showMoney = true, onShowMoney, onOpenBackup, appointments, clients, services, notificationLog, setAppointments, adminNotifications, setAdminNotifications, logActivity, pushToast, undoStash }) {
+function apptPrice(a, services) {
+  if (a.price != null && a.price !== "") return Number(a.price) || 0;
+  return Number(services.find((x) => x.id === a.serviceId || x.name === a.serviceName)?.price) || 0;
+}
+const minutesToTime = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const apptEnd = (a) => timeToMinutes(a.time) + (Number(a.duration) || DEFAULT_APPT_DURATION);
+
+// one day as a list: its appointments, and the free stretches between them that can still be booked
+function dayTimeline(dateKey, appts, fromMinute) {
+  const hours = quickHours(new Date(`${dateKey}T00:00:00`).getDay());
+  const items = appts.map((a) => ({ at: timeToMinutes(a.time), appt: a }));
+  const grid = (m) => Math.ceil(m / SLOT_MINUTES) * SLOT_MINUTES;
+  let cursor = Math.max(timeToMinutes(hours.open), fromMinute);
+  const close = timeToMinutes(hours.close);
+  const addFree = (from, to) => { if (to - grid(from) >= SLOT_MINUTES) items.push({ at: grid(from), free: [grid(from), to] }); };
+  appts.forEach((a) => {
+    addFree(cursor, Math.min(timeToMinutes(a.time), close));
+    cursor = Math.max(cursor, apptEnd(a));
+  });
+  addFree(cursor, close);
+  return items.sort((x, y) => x.at - y.at);
+}
+
+/* ---------- TODAY — who is in the chair, who is next, and one tap to finish and get paid ---------- */
+function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMoney, onOpenBackup, appointments, clients, services, setAppointments, setAdminNotifications, logActivity, pushToast }) {
+  const [paying, setPaying] = useState(null); // appointment being finished
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setTick((n) => n + 1), 15000);
+    return () => clearInterval(t);
+  }, []);
+
   const pendingRequests = appointments
     .filter((a) => a.status === "pending")
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-  function quickDecide(apptId, decision) {
-    setAppointments((as) => as.map((a) => (a.id === apptId ? { ...a, status: decision } : a)));
-    remoteSetAppointmentStatus(apptId, decision);
-    setAdminNotifications && setAdminNotifications((ns) => ns.map((n) => (n.apptId === apptId ? { ...n, handled: true, read: true } : n)));
-    const appt = appointments.find((a) => a.id === apptId);
-    logActivity(decision === "confirmed" ? `התור של ${appt?.clientName || ""} אושר` : `בקשת התור של ${appt?.clientName || ""} נדחתה`);
-    pushToast && pushToast(decision === "confirmed" ? "התור אושר ✓" : "הבקשה נדחתה", { type: decision === "confirmed" ? "success" : "danger" });
-  }
-
-  function approveAllPending() {
-    const ids = pendingRequests.map((a) => a.id);
-    if (!ids.length) return;
-    setAppointments((as) => as.map((a) => (ids.includes(a.id) ? { ...a, status: "confirmed" } : a)));
-    ids.forEach((id) => remoteSetAppointmentStatus(id, "confirmed"));
+  function decide(list, decision) {
+    const ids = list.map((a) => a.id);
+    setAppointments((as) => as.map((a) => (ids.includes(a.id) ? { ...a, status: decision } : a)));
+    ids.forEach((id) => remoteSetAppointmentStatus(id, decision));
     setAdminNotifications && setAdminNotifications((ns) => ns.map((n) => (ids.includes(n.apptId) ? { ...n, handled: true, read: true } : n)));
-    logActivity(`אושרו ${ids.length} בקשות תור בבת אחת`);
+    logActivity(list.length > 1 ? `אושרו ${ids.length} בקשות תור בבת אחת` : decision === "confirmed" ? `התור של ${list[0].clientName || ""} אושר` : `בקשת התור של ${list[0].clientName || ""} נדחתה`);
     vibrate(15);
   }
 
-  const [editingAppt, setEditingAppt] = useState(null);
-  const [tick, setTick] = useState(0); // re-render every 30s so the live "in the chair" timer stays fresh
-  useEffect(() => {
-    const t = setInterval(() => setTick((n) => n + 1), 30000);
-    return () => clearInterval(t);
-  }, []);
-
-  const todayKey = fmtDateKey(new Date());
-  const todaysAppts = appointments.filter((a) => a.date === todayKey && a.status !== "cancelled")
-    .sort((a, b) => a.time.localeCompare(b.time));
-  const revenueToday = todaysAppts.reduce((sum, a) => sum + (a.price ?? (services.find((s) => s.id === a.serviceId)?.price || 0)), 0);
   const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const nextAppt = todaysAppts.find((a) => {
-    const [h, m] = a.time.split(":").map(Number);
-    return h * 60 + m >= nowMinutes;
-  });
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const todayKey = fmtDateKey(now);
+  const active = appointments.filter((a) => a.status !== "cancelled").sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const today = active.filter((a) => a.date === todayKey);
+  const open = today.filter((a) => a.status === "confirmed" && !a.servedAt);
 
-  // who is in the chair right now: started already, not yet finished
-  const currentAppt = todaysAppts.find((a) => {
-    const start = timeToMinutes(a.time);
-    const end = start + (a.duration || DEFAULT_APPT_DURATION);
-    return nowMinutes >= start && nowMinutes < end && a.status !== "done";
-  });
-  const currentElapsed = currentAppt ? nowMinutes - timeToMinutes(currentAppt.time) : 0;
-  const currentRemaining = currentAppt ? (currentAppt.duration || DEFAULT_APPT_DURATION) - currentElapsed : 0;
+  // in the chair: whoever was marked as seated, otherwise whoever's slot it is right now
+  const seated = open.filter((a) => a.startedAt).sort((a, b) => b.startedAt - a.startedAt)[0];
+  const current = seated || open.find((a) => nowMin >= timeToMinutes(a.time) && nowMin < apptEnd(a)) || null;
+  const length = current ? Number(current.duration) || DEFAULT_APPT_DURATION : 0;
+  const elapsed = !current ? 0 : current.startedAt ? Math.max(0, Math.floor((Date.now() - current.startedAt) / 60000)) : nowMin - timeToMinutes(current.time);
+  const left = length - elapsed;
+  const next = open.find((a) => a !== current && apptEnd(a) > nowMin);
 
-  // real checks only: can we read from the database, and when was the last backup made
-  const [dbOk, setDbOk] = useState(null); // null = checking
+  // no work today: show the next day that has appointments
+  const nextDay = today.length ? null : active.find((a) => a.date > todayKey)?.date || null;
+  const shownKey = nextDay || todayKey;
+  const shown = active.filter((a) => a.date === shownKey);
+  const items = shown.length ? dayTimeline(shownKey, shown, nextDay ? 0 : nowMin) : [];
+  const shownDate = new Date(`${shownKey}T00:00:00`);
+
+  const noteOf = (a) => (clients.find((c) => c.id === a.clientId)?.note || "").trim();
+  const first = (a) => (a.clientName || "לקוח").trim().split(/\s+/)[0];
+  const revenue = today.reduce((n, a) => n + apptPrice(a, services), 0);
+
+  function finish(a, amount, method) {
+    const { startedAt, ...rest } = a;
+    if (method) {
+      writeAppt({ ...rest, status: "done", price: amount, paidAt: Date.now(), paymentMethod: method, servedAt: Date.now() });
+      logActivity(`תשלום אושר: ${a.clientName} · ₪${amount} · ${payLabel(method)} · ${a.date} ${a.time}`);
+    } else {
+      writeAppt({ ...rest, price: amount, servedAt: Date.now() });
+      logActivity(`${a.clientName} הסתפר וישלם אחר כך · ₪${amount}`);
+    }
+    vibrate(15);
+    setPaying(null);
+  }
+
+  // shown only when something needs attention
+  const [dbOk, setDbOk] = useState(true);
   useEffect(() => {
     if (!isSupabaseConfigured) { setDbOk(false); return; }
     let alive = true;
@@ -2341,136 +2538,220 @@ function DashboardTab({ showMoney = true, onShowMoney, onOpenBackup, appointment
     return () => { alive = false; };
   }, []);
   const lastBackup = getLastBackup();
-  const backupFresh = !!lastBackup && Date.now() - lastBackup < 14 * 24 * 60 * 60 * 1000;
-
-  function saveAppt(updated) {
-    setAppointments((appts) => appts.map((a) => (a.id === updated.id ? updated : a)));
-    remoteInsertRow("appointments", updated).then((res) => {
-      if (!res.ok) pushToast && pushToast(`⚠️ השמירה נכשלה: ${res.reason}`, { type: "danger", duration: 10000 });
-    });
-    logActivity(`התור של ${updated.clientName} עודכן ידנית`);
-    setEditingAppt(null);
-  }
-
-  function deleteAppt(appt) {
-    setAppointments((appts) => appts.filter((a) => a.id !== appt.id));
-    logActivity(`נמחק תור לצמיתות: ${appt.clientName} · ${appt.date} ${appt.time}`);
-    const toastId = pushToast(`התור של ${appt.clientName} נמחק`, { type: "danger", undoable: true });
-    if (undoStash) undoStash.current[toastId] = () => setAppointments((appts) => [...appts, appt]);
-  }
+  const backupDue = !lastBackup || Date.now() - lastBackup > 14 * 24 * 60 * 60 * 1000;
 
   return (
-    <div>
-      <div className="bb-summary-grid">
-        <div className="bb-summary-card">
-          <div className="label">תורים היום</div>
-          <div className="value bb-mono-num">{todaysAppts.length}</div>
+    <>
+      <div className="bb-head">
+        <div className="bb-head-row">
+          <h1 className="bb-serif">{DOW_FULL_HE[now.getDay()]}</h1>
+          <span className="sub">
+            {now.getDate()} ב{MONTHS_HE_FULL[now.getMonth()]}{today.length ? `, ${today.length === 1 ? "תור אחד" : `${today.length} תורים`}` : ""}
+          </span>
+          {bell}
         </div>
-        {showMoney ? (
-          <div className="bb-summary-card">
-            <div className="label">הכנסה משוערת</div>
-            <div className="value bb-mono-num">₪{revenueToday}</div>
-          </div>
-        ) : (
-          <button className="bb-summary-card" style={{ fontFamily: "inherit", color: "inherit", textAlign: "inherit", cursor: "pointer" }} onClick={onShowMoney} aria-label="הכנסה משוערת, נעול">
-            <div className="label">הכנסה משוערת</div>
-            <div className="value" style={{ display: "flex", alignItems: "center", gap: 6 }}><Lock size={16} /> ₪•••</div>
-          </button>
-        )}
-        <div className="bb-summary-card">
-          <div className="label">הלקוח הבא</div>
-          <div className="value" style={{ fontSize: 15 }}>{nextAppt ? nextAppt.time : "—"}</div>
+        <div className="bb-now">
+          {current ? (
+            <>
+              <div className="bb-now-who">
+                <button className="bb-serif" onClick={() => onOpenClient(current)}>{current.clientName}</button>
+                <span className="left">{left > 1 ? `נשארו ${left} דקות` : left === 1 ? "נשארה דקה" : left === 0 ? "הזמן נגמר" : `חריגה של ${-left} דק׳`}</span>
+              </div>
+              <div className="bb-pole"><i style={{ width: `${Math.max(4, Math.min(100, (elapsed / length) * 100))}%` }} /></div>
+              {noteOf(current) && <p>{noteOf(current)}</p>}
+              <button className="bb-btn bb-btn-primary" onClick={() => setPaying(current)}>סיימתי עם {first(current)}</button>
+            </>
+          ) : next ? (
+            <>
+              <div className="bb-now-who">
+                <div className="bb-serif">הכיסא פנוי</div>
+                <span className="left">הבא ב־{next.time}</span>
+              </div>
+              <button className="bb-btn bb-btn-primary" onClick={() => { writeAppt({ ...next, startedAt: Date.now() }); vibrate(12); }}>{first(next)} התיישב</button>
+            </>
+          ) : (
+            <div className="bb-now-who"><div className="bb-serif">{today.length ? "סיימת להיום" : "אין תורים היום"}</div></div>
+          )}
         </div>
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div className="bb-day" style={{ paddingTop: 10 }}>
+        {!dbOk && <div className="bb-card" style={{ margin: "8px 0", color: "var(--danger)", background: "var(--danger-wash)" }}>אין חיבור לשרת כרגע. שינויים עלולים לא להישמר.</div>}
+
         {pendingRequests.length > 0 && (
-          <div className="bb-card" style={{ border: "1.5px solid var(--warning)", background: "var(--warning-wash)", marginBottom: 12, padding: "14px 14px 6px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-              <Bell size={15} color="var(--warning)" />
-              <span style={{ fontWeight: 700, fontSize: 14, color: "var(--warning)", flex: 1 }}>
-                {pendingRequests.length} בקשות תור ממתינות לאישור שלך
-              </span>
-              {pendingRequests.length > 1 && (
-                <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={approveAllPending}>
-                  <CheckCheck size={14} /> אשר הכל
-                </button>
-              )}
+          <div className="bb-card" style={{ border: "1.5px solid var(--warning)", background: "var(--warning-wash)", margin: "8px 0 12px", padding: "12px 14px 4px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 36 }}>
+              <b style={{ fontSize: 16, color: "var(--warning)", flex: 1 }}>{pendingRequests.length === 1 ? "בקשה לתור מחכה לך" : `${pendingRequests.length} בקשות לתור מחכות לך`}</b>
+              {pendingRequests.length > 1 && <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => decide(pendingRequests, "confirmed")}>אישור הכול</button>}
             </div>
-            {pendingRequests.map((a) => (
-              <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: "1px solid var(--warning-wash)" }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>{a.clientName}</div>
-                  <div style={{ fontSize: 12, color: "var(--muted)" }}>{a.serviceName} · {a.date} · {a.time}{a.phone ? ` · ${a.phone}` : ""}</div>
+            {pendingRequests.map((a) => {
+              const d = new Date(`${a.date}T00:00:00`);
+              return (
+                <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderTop: "1px solid var(--border)" }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 16 }}>{a.clientName}</div>
+                    <div style={{ fontSize: 14, color: "var(--muted)" }}>{DOW_FULL_HE[d.getDay()]} {d.getDate()}/{d.getMonth() + 1} ב־{a.time}</div>
+                  </div>
+                  <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => decide([a], "confirmed")}>אישור</button>
+                  <button className="bb-btn bb-btn-danger bb-btn-sm" onClick={() => decide([a], "cancelled")}>דחייה</button>
                 </div>
-                <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => quickDecide(a.id, "confirmed")}>
-                  <Check size={14} /> אישור
-                </button>
-                <button className="bb-btn bb-btn-danger bb-btn-sm" onClick={() => quickDecide(a.id, "cancelled")}>
-                  <X size={14} />
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
-        {currentAppt && (
-          <div className="bb-card" style={{ border: "1.5px solid var(--gold)", background: "var(--gold-wash)", display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
-            <div style={{ width: 40, height: 40, borderRadius: "50%", background: "var(--gold)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <Timer size={19} color="var(--on-gold)" />
+        {nextDay && <h2 className="bb-serif" style={{ fontSize: 32, margin: "14px 0 4px" }}>{DOW_FULL_HE[shownDate.getDay()]} {shownDate.getDate()}/{shownDate.getMonth() + 1}</h2>}
+        {items.map((it) => {
+          if (it.free) {
+            const [from, to] = it.free;
+            return (
+              <button key={`f${from}`} className="bb-free" onClick={() => onBook({ date: shownKey, time: minutesToTime(from) })}>
+                <span>פנוי מ־{minutesToTime(from)} עד {minutesToTime(to)}</span><b>קביעת תור</b>
+              </button>
+            );
+          }
+          const a = it.appt;
+          if (a === current) return null; // already on top
+          const done = a.status === "done";
+          const owes = !done && a.servedAt;
+          return (
+            <div key={a.id} className={`bb-day-row ${done || owes ? "done" : ""}`}>
+              <span className="t">{a.time}</span>
+              <button className="who" onClick={() => onOpenClient(a)}>
+                <b>{a.clientName}</b>
+                <small>{done ? "הסתיים" : owes ? "הסתפר" : a.status === "pending" ? "מחכה לאישור שלך" : noteOf(a) || a.serviceName}</small>
+              </button>
+              {done ? (
+                <span className="tag">₪{apptPrice(a, services)}{a.paymentMethod ? ` ${payLabel(a.paymentMethod)}` : ""}</span>
+              ) : owes ? (
+                <button className="bb-textlink" style={{ color: "var(--warning)" }} onClick={() => setPaying(a)}>עוד לא שילם</button>
+              ) : a.status === "confirmed" && !nextDay ? (
+                <button className="bb-round" onClick={() => setPaying(a)} aria-label={`סיום התור של ${a.clientName}`}><Check size={22} /></button>
+              ) : null}
             </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12.5, color: "var(--gold-bright)", fontWeight: 600, marginBottom: 2 }}>על הכיסא עכשיו</div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>{currentAppt.clientName} · {currentAppt.serviceName}</div>
-            </div>
-            <div style={{ textAlign: "center" }}>
-              <div className="bb-mono-num" style={{ fontFamily: "'Frank Ruhl Libre'", fontSize: 19, fontWeight: 700, color: "var(--gold-bright)" }}>
-                {Math.max(currentRemaining, 0)}
-              </div>
-              <div style={{ fontSize: 11.5, color: "var(--muted)" }}>דק׳ נותרו</div>
-            </div>
-          </div>
-        )}
+          );
+        })}
+        {!shown.length && <EmptyState icon={CalendarClock} title="אין תורים קרובים" subtitle="לחיצה על הפלוס למטה תקבע תור חדש" />}
 
-        <SectionTitle title="לוח היום" />
-        {todaysAppts.length === 0 ? (
-          <EmptyState icon={CalendarClock} title="אין תורים היום" subtitle="ברגע שלקוחות יזמינו תורים להיום, הם יופיעו כאן" />
-        ) : (
-          <div className="bb-card" style={{ padding: 0, overflow: "hidden" }}>
-            {todaysAppts.map((a) => <AppointmentRow key={a.id} appt={a} compact onEdit={() => setEditingAppt(a)} onDelete={() => deleteAppt(a)} />)}
-          </div>
-        )}
-
-        <SectionTitle title="בריאות המערכת" style={{ marginTop: 26 }} />
-        <div className="bb-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <SystemHealthRow label="חיבור לבסיס הנתונים" ok={dbOk !== false} detail={dbOk === null ? "בודק..." : dbOk ? "מחובר" : "אין חיבור כרגע"} />
-          <button onClick={onOpenBackup} style={{ background: "none", border: "none", padding: 0, font: "inherit", color: "inherit", textAlign: "inherit", width: "100%", cursor: "pointer" }}>
-            <SystemHealthRow label="גיבוי" ok={backupFresh} detail={lastBackup ? `אחרון: ${new Date(lastBackup).toLocaleDateString("he-IL")}` : "עוד לא נעשה. לחצו לגיבוי"} />
-          </button>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 16px", marginTop: 14 }}>
+          {today.length > 0 && (
+            <button className="bb-textlink" onClick={showMoney ? undefined : onShowMoney}>
+              {showMoney ? `הכנסה משוערת היום: ₪${revenue.toLocaleString("he-IL")}` : <><Lock size={13} style={{ verticalAlign: "-1px" }} /> הכנסה משוערת היום</>}
+            </button>
+          )}
+          {backupDue && <button className="bb-textlink" onClick={onOpenBackup}>{lastBackup ? "עברו שבועיים מהגיבוי האחרון" : "עוד לא נעשה גיבוי"}</button>}
         </div>
       </div>
 
-      {editingAppt && (
-        <EditAppointmentModal appt={editingAppt} services={services} clients={clients} onSave={saveAppt} onClose={() => setEditingAppt(null)} />
-      )}
+      {paying && <PaySheet appt={paying} price={apptPrice(paying, services)} onPay={(amount, method) => finish(paying, amount, method)} onClose={() => setPaying(null)} />}
+    </>
+  );
+}
+
+function PaySheet({ appt, price, onPay, onClose }) {
+  const [amount, setAmount] = useState(String(price));
+  const value = Math.max(0, Math.round(Number(amount) || 0));
+  return (
+    <div className="bb-modal-backdrop" onClick={onClose}>
+      <div className="bb-modal" role="dialog" aria-label={`תשלום של ${appt.clientName}`} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <label className="bb-sum"><input value={amount} style={{ width: `${Math.max(2, amount.length) * 0.52 + 0.1}em` }} inputMode="numeric" aria-label="סכום" onFocus={(e) => e.target.select()} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} />₪</label>
+          <button className="bb-icon-btn" onClick={onClose} aria-label="סגירה"><X size={22} /></button>
+        </div>
+        <p style={{ margin: "8px 0 16px", fontSize: 16, color: "var(--muted)" }}>איך {appt.clientName} שילם?</p>
+        <div className="bb-pays">
+          {PAY_METHODS.map((m) => <button key={m.id} onClick={() => onPay(value, m.id)}>{m.label}</button>)}
+        </div>
+        {!appt.servedAt && <button className="bb-textlink" style={{ display: "block", margin: "12px auto 0" }} onClick={() => onPay(value, null)}>ישלם אחר כך</button>}
+      </div>
     </div>
   );
 }
 
-function SystemHealthRow({ label, ok, detail }) {
+/* ---------- CLIENT CARD — opens from any name ---------- */
+function ClientSheet({ name, client, appt, appointments, services, onSaveClient, onBook, onEditAppt, onDeleteAppt, onClose }) {
+  const [note, setNote] = useState(client?.note || "");
+  const [phone, setPhone] = useState("");
+  const [addingPhone, setAddingPhone] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
+  const mine = appointments
+    .filter((a) => a.status !== "cancelled" && (client ? a.clientId === client.id || (!a.clientId && normName(a.clientName) === normName(name)) : normName(a.clientName) === normName(name)))
+    .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const past = mine.filter((a) => a.status === "done" || a.servedAt);
+  const paid = mine.filter((a) => a.status === "done").reduce((n, a) => n + apptPrice(a, services), 0);
+  const debt = mine.filter((a) => isUnpaid(a) && (a.servedAt || apptDateTime(a).getTime() + (Number(a.duration) || DEFAULT_APPT_DURATION) * 60000 <= Date.now())).reduce((n, a) => n + apptPrice(a, services), 0);
+  const days = [...new Set(past.map((a) => a.date))];
+  const every = days.length > 1 ? Math.round((new Date(days[0]) - new Date(days[days.length - 1])) / 86400000 / (days.length - 1)) : null;
+  const dm = (k) => { const d = new Date(`${k}T00:00:00`); return `${d.getDate()}/${d.getMonth() + 1}`; };
+  const digits = normPhone(client?.phone);
+  const wa = digits.length >= 9 ? `https://wa.me/${digits.startsWith("972") ? digits : `972${digits.replace(/^0/, "")}`}` : null;
+  const noteChanged = note.trim() !== (client?.note || "").trim();
+
+  function savePhone() {
+    const bad = validatePhone(phone);
+    if (!phone.trim() || (typeof bad === "string" && bad) || bad === false) { setPhoneError("מספר טלפון לא תקין"); return; }
+    onSaveClient({ phone: phone.trim() });
+    setAddingPhone(false);
+  }
+
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span className={`bb-pulse-dot ${ok ? "ok" : "warn"}`} />
-        <span style={{ fontSize: 13.5 }}>{label}</span>
+    <div className="bb-modal-backdrop" onClick={onClose}>
+      <div className="bb-modal" role="dialog" aria-label={name} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <div>
+            <h3 className="bb-serif" style={{ fontSize: 46, margin: 0 }}>{name}</h3>
+            <div style={{ fontSize: 15.5, color: "var(--muted)", marginTop: 4 }}>
+              {every ? (every < 11 ? `מגיע בערך כל ${every} ימים` : `מגיע בערך כל ${Math.round(every / 7) === 2 ? "שבועיים" : `${Math.round(every / 7)} שבועות`}`) : past.length ? "ביקר פעם אחת" : "עוד לא ביקר"}{client?.phone ? `, ${client.phone}` : ""}
+            </div>
+          </div>
+          <button className="bb-icon-btn" onClick={onClose} aria-label="סגירה"><X size={22} /></button>
+        </div>
+        <div className="bb-facts">
+          <div><b>{past.length}</b><span>ביקורים</span></div>
+          <div><b>₪{paid.toLocaleString("he-IL")}</b><span>שילם עד היום</span></div>
+          <div><b style={debt ? { color: "var(--danger)" } : undefined}>₪{debt.toLocaleString("he-IL")}</b><span>חוב</span></div>
+        </div>
+        {client && (
+          <div className="bb-field" style={{ marginBottom: 14 }}>
+            <label htmlFor="bb-likes">איך הוא אוהב להסתפר</label>
+            <textarea id="bb-likes" rows={2} value={note} placeholder="למשל: מספר 2 בצדדים, מספריים למעלה" onChange={(e) => setNote(e.target.value)} />
+            {noteChanged && <button className="bb-btn bb-btn-primary bb-btn-sm" style={{ marginTop: 8, width: "100%" }} onClick={() => onSaveClient({ note: note.trim() })}>שמירת ההערה</button>}
+          </div>
+        )}
+        {past.slice(0, 3).map((a) => (
+          <div key={a.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 15, padding: "7px 0", borderBottom: "1px solid var(--border)" }}>
+            <span>{dm(a.date)} <span style={{ color: "var(--muted)" }}>{a.serviceName}</span></span>
+            <span>₪{apptPrice(a, services)} {a.status === "done" ? (a.paymentMethod ? payLabel(a.paymentMethod) : "") : "לא שילם"}</span>
+          </div>
+        ))}
+        {addingPhone && (
+          <div className={`bb-field ${phoneError ? "error" : ""}`} style={{ margin: "14px 0 0" }}>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input autoFocus value={phone} inputMode="tel" placeholder="050-1234567" aria-label="טלפון" onChange={(e) => { setPhone(e.target.value); setPhoneError(""); }} />
+              <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={savePhone}>שמירה</button>
+            </div>
+            <FieldError msg={phoneError} />
+          </div>
+        )}
+        <div style={{ display: "grid", gridTemplateColumns: client ? "1fr 1fr" : "1fr", gap: 8, marginTop: 16 }}>
+          {client && (wa
+            ? <a className="bb-btn bb-btn-ghost" style={{ textDecoration: "none" }} href={wa} target="_blank" rel="noreferrer">וואטסאפ</a>
+            : <button className="bb-btn bb-btn-ghost" onClick={() => setAddingPhone(true)}>הוספת טלפון</button>)}
+          <button className="bb-btn bb-btn-primary" onClick={() => onBook(client || { name })}>תור חדש</button>
+        </div>
+        {appt && (
+          <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 8 }}>
+            <button className="bb-textlink" onClick={() => onEditAppt(appt)}>עריכת התור מ־{dm(appt.date)}</button>
+            <button className="bb-textlink" style={{ color: "var(--danger)" }} onClick={() => onDeleteAppt(appt)}>מחיקת התור</button>
+          </div>
+        )}
       </div>
-      <span style={{ fontSize: 12, color: "var(--muted)" }}>{detail}</span>
     </div>
   );
 }
 
 function SectionTitle({ title, style }) {
-  return <h3 className="bb-serif" style={{ fontSize: 15.5, color: "var(--muted)", fontWeight: 500, margin: "18px 0 10px", ...style }}>{title}</h3>;
+  return <h3 className="bb-serif" style={{ fontSize: 27, margin: "24px 0 10px", ...style }}>{title}</h3>;
 }
 
 function FinanceStat({ label, value, highlight }) {
@@ -2514,7 +2795,7 @@ function PayMethodModal({ appt, onPick, onClose }) {
     <div className="bb-modal-backdrop" style={{ alignItems: "center", zIndex: 9700 }} onClick={onClose}>
       <div className="bb-modal" style={{ borderRadius: 20, maxWidth: 360 }} onClick={(e) => e.stopPropagation()}>
         <div style={{ textAlign: "center", marginBottom: 14 }}>
-          <div className="bb-serif" style={{ fontSize: 18, fontWeight: 700 }}>איך שולם?</div>
+          <div className="bb-serif" style={{ fontSize: 29, fontWeight: 700 }}>איך שולם?</div>
           <div style={{ fontSize: 13.5, color: "var(--muted)", marginTop: 4 }}>
             {appt.clientName} · <span className="bb-mono-num">₪{Number(appt.price) || 0}</span>
           </div>
@@ -2532,7 +2813,7 @@ function isUnpaid(a) {
   return a.status === "confirmed" || a.status === "pending";
 }
 
-function UnpaidTab({ appointments, setAppointments, services, pushToast, logActivity }) {
+function UnpaidTab({ onOpenClient, appointments, setAppointments, services, pushToast, logActivity }) {
   const [amounts, setAmounts] = useState({}); // id -> edited amount (string)
   const [showFuture, setShowFuture] = useState(false);
   const [justPaid, setJustPaid] = useState([]); // [{ appt (before), amount }] — this session, for undo
@@ -2545,8 +2826,8 @@ function UnpaidTab({ appointments, setAppointments, services, pushToast, logActi
   const unpaid = appointments
     .filter(isUnpaid)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const overdue = unpaid.filter((a) => apptDateTime(a).getTime() <= nowTs);
-  const laterToday = unpaid.filter((a) => a.date === todayKey && apptDateTime(a).getTime() > nowTs);
+  const overdue = unpaid.filter((a) => a.servedAt || apptDateTime(a).getTime() <= nowTs);
+  const laterToday = unpaid.filter((a) => !a.servedAt && a.date === todayKey && apptDateTime(a).getTime() > nowTs);
   const future = unpaid.filter((a) => a.date > todayKey);
 
   function defaultAmount(a) {
@@ -2558,7 +2839,6 @@ function UnpaidTab({ appointments, setAppointments, services, pushToast, logActi
     const v = amounts[a.id];
     return v === undefined ? String(defaultAmount(a)) : v;
   }
-  const totalOverdue = overdue.reduce((sum, a) => sum + (Number(amountOf(a)) || 0), 0);
 
   function save(updated) {
     setAppointments((as) => as.map((x) => (x.id === updated.id ? updated : x)));
@@ -2644,8 +2924,8 @@ function UnpaidTab({ appointments, setAppointments, services, pushToast, logActi
     }
     return (
       <div className="bb-pay-row" key={a.id}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: 15.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <div style={{ flex: 1, minWidth: 0, cursor: "pointer" }} role="button" tabIndex={0} onClick={() => onOpenClient(a)} onKeyDown={(e) => e.key === "Enter" && onOpenClient(a)}>
+          <div style={{ fontWeight: 700, fontSize: 17, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {a.clientName || "לקוח"}
             {a.status === "pending" && <span className="bb-badge pending" style={{ marginInlineStart: 6, fontSize: 11 }}>לא אושר</span>}
           </div>
@@ -2693,19 +2973,7 @@ function UnpaidTab({ appointments, setAppointments, services, pushToast, logActi
 
   return (
     <div style={{ padding: "0 16px" }}>
-      <div className="bb-card" style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16, background: overdue.length ? "var(--warning-wash)" : "var(--success-wash)", borderColor: "transparent" }}>
-        <Banknote size={26} color={overdue.length ? "var(--warning)" : "var(--success)"} />
-        <div style={{ flex: 1 }}>
-          {overdue.length ? (
-            <>
-              <div className="bb-mono-num" style={{ fontSize: 22, fontWeight: 800 }}>₪{totalOverdue.toLocaleString("he-IL")}</div>
-              <div style={{ fontSize: 13, color: "var(--muted)" }}>{overdue.length === 1 ? "תור אחד שכבר עבר ועוד לא סומן כשולם" : `${overdue.length} תורים שכבר עברו ועוד לא סומנו כשולמו`}</div>
-            </>
-          ) : (
-            <div style={{ fontWeight: 700, fontSize: 15 }}>הכל מסודר — אין תשלומים פתוחים על תורים שעברו</div>
-          )}
-        </div>
-      </div>
+      {overdue.length === 0 && <p style={{ margin: "0 0 18px", fontSize: 16, color: "var(--muted)" }}>אין תשלומים פתוחים. תור שיסתיים בלי תשלום יופיע כאן.</p>}
 
       {renderSection("עברו — ממתינים לאישור תשלום", overdue, "var(--warning)")}
       {renderSection("בהמשך היום", laterToday)}
@@ -2813,7 +3081,7 @@ function MonthlyBars({ months, selected, onSelect }) {
         {[0.5, 1].map((f) => (
           <g key={f}>
             <line x1={padL} x2={W - padX} y1={y(nice * f)} y2={y(nice * f)} stroke="var(--border)" strokeDasharray="3 4" />
-            <text x={padL - 5} y={y(nice * f) + 3.5} textAnchor="end" fontSize="9.5" fill="var(--muted-dim)" fontFamily="Heebo">{fmtILS(nice * f)}</text>
+            <text x={padL - 5} y={y(nice * f) + 3.5} textAnchor="end" fontSize="9.5" fill="var(--muted-dim)" fontFamily="var(--fb)">{fmtILS(nice * f)}</text>
           </g>
         ))}
         <line x1={padL} x2={W - padX} y1={padT + plotH} y2={padT + plotH} stroke="var(--border-light)" />
@@ -2842,7 +3110,7 @@ function MonthlyBars({ months, selected, onSelect }) {
                   </g>
                 );
               })}
-              <text x={cx} y={H - 7} textAnchor="middle" fontSize="11" fontFamily="Heebo" fontWeight={isSel ? 700 : 400}
+              <text x={cx} y={H - 7} textAnchor="middle" fontSize="11" fontFamily="var(--fb)" fontWeight={isSel ? 700 : 400}
                 fill={isSel ? "var(--cream)" : "var(--muted)"} style={{ cursor: "pointer" }}
                 onClick={(e) => { e.stopPropagation(); setTip(null); onSelect(isSel ? null : m.key); }}>{monthLabel(m.key)}</text>
             </g>
@@ -2897,8 +3165,8 @@ function ExpenseDonut({ rows, total, centerLabel = "סה״כ הוצאות", cent
             return el;
           })}
         </g>
-        <text x="80" y="76" textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="Heebo">{shown ? shown.cat : centerLabel}</text>
-        <text x="80" y="96" textAnchor="middle" fontSize="17" fontWeight="800" fill="var(--cream)" fontFamily="Heebo">{shown ? fmtILS(shown.amount) : (centerValue !== null ? (centerValue < 0 ? "-" : "") + fmtILS(Math.abs(centerValue)) : fmtILS(total))}</text>
+        <text x="80" y="76" textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="var(--fb)">{shown ? shown.cat : centerLabel}</text>
+        <text x="80" y="96" textAnchor="middle" fontSize="17" fontWeight="800" fill="var(--cream)" fontFamily="var(--fb)">{shown ? fmtILS(shown.amount) : (centerValue !== null ? (centerValue < 0 ? "-" : "") + fmtILS(Math.abs(centerValue)) : fmtILS(total))}</text>
       </svg>
       <div style={{ flex: "1 1 160px", display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
         {rows.map((r) => (
@@ -3033,19 +3301,19 @@ function FinanceTab({ appointments, clients, services, expenses, setExpenses, pu
       <div className="bb-summary-grid" style={{ gridTemplateColumns: "repeat(2, 1fr)", padding: "12px 16px 6px" }}>
         <div className="bb-summary-card">
           <div className="label">הכנסות בפועל</div>
-          <div className="value bb-mono-num" style={{ color: "var(--success)" }}>₪{totalRevenue}</div>
+          <div className="value bb-mono-num" style={{ color: "var(--success)" }}>₪{totalRevenue.toLocaleString("he-IL")}</div>
         </div>
         <div className="bb-summary-card">
           <div className="label">הוצאות</div>
-          <div className="value bb-mono-num" style={{ color: "var(--danger)" }}>₪{totalExpenses}</div>
+          <div className="value bb-mono-num" style={{ color: "var(--danger)" }}>₪{totalExpenses.toLocaleString("he-IL")}</div>
         </div>
         <div className="bb-summary-card">
           <div className="label">רווח נקי</div>
-          <div className="value bb-mono-num" style={{ color: netProfit >= 0 ? "var(--gold-bright)" : "var(--danger)" }}>₪{netProfit}</div>
+          <div className="value bb-mono-num" style={{ color: netProfit >= 0 ? "var(--cream)" : "var(--danger)" }}>₪{netProfit.toLocaleString("he-IL")}</div>
         </div>
         <div className="bb-summary-card">
           <div className="label">כרטיס ממוצע</div>
-          <div className="value bb-mono-num">₪{avgTicket}</div>
+          <div className="value bb-mono-num">₪{avgTicket.toLocaleString("he-IL")}</div>
         </div>
       </div>
 
@@ -3053,7 +3321,7 @@ function FinanceTab({ appointments, clients, services, expenses, setExpenses, pu
         <div className="bb-card" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 4 }}>
           <TrendingUp size={16} color="var(--muted)" />
           <span style={{ fontSize: 12.5, color: "var(--muted)" }}>
-            הכנסות צפויות מתורים עתידיים (טרם בוצעו): <b style={{ color: "var(--cream)" }}>₪{pipelineRevenue}</b>
+            הכנסות צפויות מתורים עתידיים (טרם בוצעו): <b style={{ color: "var(--cream)" }}>₪{pipelineRevenue.toLocaleString("he-IL")}</b>
           </span>
         </div>
 
@@ -3138,7 +3406,7 @@ function FinanceTab({ appointments, clients, services, expenses, setExpenses, pu
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{client.name}</div>
                   <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 2 }}>{stats.visits} ביקורים · ₪{stats.avgTicket} ממוצע</div>
                 </div>
-                <div className="bb-serif" style={{ color: "var(--gold-bright)", fontWeight: 700 }}>₪{stats.totalSpent}</div>
+                <div className="bb-serif" style={{ color: "var(--gold-bright)", fontWeight: 700 }}>₪{stats.totalSpent.toLocaleString("he-IL")}</div>
               </div>
             ))}
           </div>
@@ -3182,7 +3450,7 @@ function FinanceTab({ appointments, clients, services, expenses, setExpenses, pu
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "Heebo", fontSize: 15 }}
+              style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "var(--fb)", fontSize: 15 }}
             >
               {EXPENSE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -3250,12 +3518,11 @@ function AppointmentRow({ appt, compact, onStatusChange, onEdit, onDelete }) {
   );
 }
 
-function AppointmentsTab({ appointments, setAppointments, services, clients, setClients, weeklyHours, logActivity, pushToast, undoStash }) {
+function AppointmentsTab({ onBook, appointments, setAppointments, services, clients, setClients, weeklyHours, logActivity, pushToast, undoStash }) {
   const [filter, setFilter] = useState("all");
   const [viewMode, setViewMode] = useState("week"); // 'week' (visual calendar) | 'list'
   const [weekOffset, setWeekOffset] = useState(0);
   const [editingAppt, setEditingAppt] = useState(null);
-  const [creatingAppt, setCreatingAppt] = useState(false);
   const sorted = [...appointments].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const filtered = filter === "all" ? sorted : sorted.filter((a) => a.status === filter);
 
@@ -3299,42 +3566,6 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
     if (undoStash) undoStash.current[toastId] = () => setAppointments((appts) => [...appts, appt]);
   }
 
-  // admin-initiated booking — creates the appointment and, if needed, a
-  // matching client record (existing client picked, matched by phone, or new)
-  function createAppt(data) {
-    const { existingClientId, ...apptFields } = data;
-    let clientId = existingClientId || null;
-
-    if (!clientId && apptFields.phone) {
-      const existing = clients.find((c) => c.phone === apptFields.phone);
-      if (existing) clientId = existing.id;
-    }
-    if (!clientId) {
-      clientId = uid();
-      setClients((cs) => [
-        { id: clientId, name: apptFields.clientName, phone: apptFields.phone || "", note: "", defaultDuration: apptFields.duration || DEFAULT_APPT_DURATION },
-        ...cs,
-      ]);
-    }
-
-    const clash = appointments.some(
-      (a) => a.date === apptFields.date && a.time === apptFields.time && a.status !== "cancelled"
-    );
-    if (clash) {
-      pushToast && pushToast("קיים כבר תור בשעה הזו — בחרו שעה אחרת", { type: "danger" });
-      return;
-    }
-
-    const newAppt = { id: uid(), clientId, ...apptFields, createdAt: Date.now() };
-    setAppointments((appts) => [...appts, newAppt]);
-    // verified server write — loud failure instead of silent data loss
-    remoteInsertRow("appointments", newAppt).then((res) => {
-      if (!res.ok) pushToast && pushToast(`⚠️ השמירה נכשלה: ${res.reason}`, { type: "danger", duration: 10000 });
-    });
-    logActivity(`תור נקבע ידנית עבור ${apptFields.clientName} · ${apptFields.date} ${apptFields.time}`);
-    setCreatingAppt(false);
-  }
-
   return (
     <div style={{ padding: "0 16px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 10 }}>
@@ -3349,7 +3580,6 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
             <List size={13} style={{ display: "inline", verticalAlign: "-2px", marginLeft: 4 }} />רשימה
           </button>
         </div>
-        <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => setCreatingAppt(true)}><Plus size={15} /> תור חדש</button>
       </div>
 
       {viewMode === "day" ? (
@@ -3357,7 +3587,7 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
           appointments={appointments}
           weeklyHours={weeklyHours}
           onSelect={(a) => setEditingAppt(a)}
-          onCreateAt={(date, time) => setCreatingAppt({ date, time })}
+          onCreateAt={(date, time) => onBook({ date, time })}
         />
       ) : viewMode === "week" ? (
         <WeekCalendar
@@ -3366,7 +3596,7 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
           weekOffset={weekOffset}
           setWeekOffset={setWeekOffset}
           onSelect={(a) => setEditingAppt(a)}
-          onCreateAt={(date, time) => setCreatingAppt({ date, time })}
+          onCreateAt={(date, time) => onBook({ date, time })}
         />
       ) : (
         <>
@@ -3399,9 +3629,6 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
         <EditAppointmentModal appt={editingAppt} services={services} clients={clients} onSave={saveAppt} onClose={() => setEditingAppt(null)} />
       )}
       {askPay && <PayMethodModal appt={askPay} onPick={(m) => confirmPaid(askPay, m)} onClose={() => setAskPay(null)} />}
-      {creatingAppt && (
-        <QuickBookModal initial={typeof creatingAppt === "object" ? creatingAppt : null} services={services} clients={clients} appointments={appointments} onSave={createAppt} onClose={() => setCreatingAppt(false)} />
-      )}
     </div>
   );
 }
@@ -3411,7 +3638,7 @@ function AppointmentsTab({ appointments, setAppointments, services, clients, set
 const WEEK_STATUS_COLORS = {
   confirmed: { bg: "var(--success-wash)", border: "var(--success)", text: "var(--success)" },
   pending: { bg: "var(--warning-wash)", border: "var(--warning)", text: "var(--warning)" },
-  done: { bg: "var(--gold-wash)", border: "var(--gold)", text: "var(--gold-bright)" },
+  done: { bg: "var(--done-wash, var(--gold-wash))", border: "var(--done, var(--gold))", text: "var(--done, var(--gold-bright))" },
   cancelled: { bg: "var(--danger-wash)", border: "var(--danger)", text: "var(--danger)" },
 };
 
@@ -3488,7 +3715,7 @@ function WeekCalendar({ appointments, weeklyHours, weekOffset, setWeekOffset, on
           <ChevronLeft size={18} className="bb-rtl-flip" />
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="bb-serif" style={{ fontSize: 14.5, fontWeight: 700 }}>{rangeLabel}</span>
+          <span style={{ fontSize: 14.5, fontWeight: 700 }}>{rangeLabel}</span>
           <span style={{ fontSize: 11.5, color: "var(--muted)" }}>{weekAppts.length} תורים</span>
           {weekOffset !== 0 && (
             <button className="bb-btn bb-btn-ghost bb-btn-sm" style={{ padding: "4px 10px", fontSize: 11.5 }} onClick={() => setWeekOffset(0)}>
@@ -3512,7 +3739,7 @@ function WeekCalendar({ appointments, weeklyHours, weekOffset, setWeekOffset, on
             return (
               <div key={fmtDateKey(d)} style={{ textAlign: "center", padding: "6px 0", borderBottom: "1px solid var(--border)", borderRight: "1px solid var(--border)", background: isToday ? "var(--gold-wash)" : "transparent", opacity: closed ? 0.45 : 1, minWidth: 0 }}>
                 <div style={{ fontSize: narrow ? 9 : 10.5, color: isToday ? "var(--gold-bright)" : "var(--muted)" }}>{narrow ? DOW_HE[d.getDay()].slice(0, 1) : DOW_HE[d.getDay()]}</div>
-                {!narrow && <div className="bb-serif" style={{ fontSize: 14, fontWeight: 700, color: isToday ? "var(--gold-bright)" : "var(--cream)" }}>{d.getDate()}</div>}
+                {!narrow && <div style={{ fontSize: 14, fontWeight: 700, color: isToday ? "var(--gold-bright)" : "var(--cream)" }}>{d.getDate()}</div>}
               </div>
             );
           })}
@@ -3708,7 +3935,7 @@ function DayView({ appointments, weeklyHours, onSelect, onCreateAt }) {
           return (
             <button key={k} onClick={() => setDay(new Date(d))}
               style={{
-                flex: 1, border: "none", cursor: "pointer", borderRadius: 12, padding: "7px 0", fontFamily: "Heebo",
+                flex: 1, border: "none", cursor: "pointer", borderRadius: 12, padding: "7px 0", fontFamily: "var(--fb)",
                 background: on ? "var(--gold)" : "transparent", color: on ? "var(--on-gold)" : "var(--muted)",
                 opacity: !open && !has && !on ? 0.4 : 1,
               }}>
@@ -3742,7 +3969,7 @@ function DayView({ appointments, weeklyHours, onSelect, onCreateAt }) {
                     return (
                       <React.Fragment key={"f" + it.at}>
                         <button onClick={() => { vibrate(10); onCreateAt(key, hhmm(it.at)); }}
-                          style={{ border: "1.5px dashed var(--border-light)", background: "transparent", borderRadius: 12, padding: "9px 12px", fontFamily: "Heebo", fontSize: 13.5, fontWeight: 600, color: "var(--muted)", textAlign: "start", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+                          style={{ border: "1.5px dashed var(--border-light)", background: "transparent", borderRadius: 12, padding: "9px 12px", fontFamily: "var(--fb)", fontSize: 13.5, fontWeight: 600, color: "var(--muted)", textAlign: "start", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
                           <Plus size={15} /> <span className="bb-mono-num">{hhmm(it.at)}</span> פנוי
                         </button>
                         {nowLine}
@@ -3853,7 +4080,7 @@ function EditAppointmentModal({ appt, initial = null, services, clients = [], on
           <select
             value={selectedClientId}
             onChange={(e) => pickExistingClient(e.target.value)}
-            style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "Heebo", fontSize: 15 }}
+            style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "var(--fb)", fontSize: 15 }}
           >
             <option value="">— לקוח חדש —</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : " · ללא טלפון"}</option>)}
@@ -3902,7 +4129,7 @@ function EditAppointmentModal({ appt, initial = null, services, clients = [], on
             const svc = services.find((s) => s.id === e.target.value);
             setForm({ ...form, serviceId: e.target.value, price: isCreate ? (svc?.price ?? form.price) : form.price });
           }}
-          style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "Heebo", fontSize: 15 }}
+          style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "var(--fb)", fontSize: 15 }}
         >
           {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
@@ -3936,7 +4163,7 @@ function EditAppointmentModal({ appt, initial = null, services, clients = [], on
         <select
           value={form.status}
           onChange={(e) => setForm({ ...form, status: e.target.value })}
-          style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "Heebo", fontSize: 15 }}
+          style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 10, padding: "12px 14px", color: "var(--cream)", fontFamily: "var(--fb)", fontSize: 15 }}
         >
           <option value="pending">ממתין</option>
           <option value="confirmed">מאושר</option>
@@ -3973,12 +4200,12 @@ function defaultQuickDate() {
 
 function QuickBookModal({ initial = null, services, clients = [], appointments = [], onSave, onClose }) {
   const svc = services.find((s) => (s.name || "").trim() === "תספורת גבר") || services[0];
-  const [name, setName] = useState("");
-  const [clientId, setClientId] = useState("");
+  const [name, setName] = useState(initial?.client?.name || "");
+  const [clientId, setClientId] = useState(initial?.client?.id || "");
   const [date, setDate] = useState(initial?.date || fmtDateKey(defaultQuickDate()));
   const [pickedTime, setPickedTime] = useState(initial?.time || ""); // "" = first free slot of the day
   const [customTime, setCustomTime] = useState(false);
-  const [duration, setDuration] = useState(DEFAULT_APPT_DURATION);
+  const [duration, setDuration] = useState(initial?.client?.defaultDuration || DEFAULT_APPT_DURATION);
   const [price, setPrice] = useState(svc?.price ?? 0);
   const [errors, setErrors] = useState({});
   const nameRef = useRef(null);
@@ -4058,7 +4285,7 @@ function QuickBookModal({ initial = null, services, clients = [], appointments =
     <div className="bb-modal-backdrop" onClick={onClose}>
       <div className="bb-modal bb-qb" onClick={(e) => e.stopPropagation()}>
         <div className="bb-qb-head">
-          <h3 className="bb-serif" style={{ fontSize: 18 }}>תור חדש</h3>
+          <h3 className="bb-serif" style={{ fontSize: 29 }}>תור חדש</h3>
           <button className="bb-icon-btn" onClick={onClose} aria-label="סגירה"><X size={20} /></button>
         </div>
 
@@ -4478,7 +4705,7 @@ function ClientsTab({ clients, setClients, appointments, setAppointments, journa
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="חיפוש לפי שם או טלפון..."
-            style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 12, padding: "11px 38px 11px 14px", color: "var(--cream)", fontFamily: "Heebo", fontSize: 14 }}
+            style={{ width: "100%", background: "var(--bg-card)", border: "1.5px solid var(--border)", borderRadius: 12, padding: "11px 38px 11px 14px", color: "var(--cream)", fontFamily: "var(--fb)", fontSize: 14 }}
           />
           {search && (
             <button className="bb-icon-btn" style={{ position: "absolute", left: 6, top: "50%", transform: "translateY(-50%)" }} onClick={() => setSearch("")}>
@@ -4789,21 +5016,21 @@ function HoursTab({ weeklyHours, setWeeklyHours, appointments, pushToast, logAct
         {[0, 1, 2, 3, 4, 5, 6].map((day) => {
           const dh = draft[day];
           return (
-            <div key={day} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: day < 6 ? "1px solid var(--border)" : "none" }}>
-              <div style={{ width: 46, fontWeight: 600, fontSize: 14 }}>{DOW_HE[day]}</div>
+            <div key={day} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, padding: "12px 0", borderBottom: day < 6 ? "1px solid var(--border)" : "none" }}>
+              <div style={{ width: 62, fontWeight: 700, fontSize: 16 }}>{DOW_FULL_HE[day]}</div>
               <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--muted)" }}>
                 <input type="checkbox" checked={!dh.closed} onChange={(e) => update(day, { closed: !e.target.checked })} />
                 פתוח
               </label>
+              <div style={{ flex: 1 }} />
+              <button className="bb-btn bb-btn-ghost bb-btn-sm" onClick={() => saveDay(day)}>שמירה</button>
               {!dh.closed && (
-                <>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flex: "1 1 100%" }}>
                   <Time24Input value={dh.open} onChange={(v) => update(day, { open: v })} />
                   <span style={{ color: "var(--muted)" }}>—</span>
                   <Time24Input value={dh.close} onChange={(v) => update(day, { close: v })} />
-                </>
+                </div>
               )}
-              <div style={{ flex: 1 }} />
-              <button className="bb-btn bb-btn-ghost bb-btn-sm" onClick={() => saveDay(day)}>שמירה</button>
             </div>
           );
         })}
@@ -5114,7 +5341,7 @@ function Modal({ title, children, onClose }) {
     <div className="bb-modal-backdrop" onClick={onClose}>
       <div className="bb-modal" onClick={(e) => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-          <h3 className="bb-serif" style={{ fontSize: 18 }}>{title}</h3>
+          <h3 className="bb-serif" style={{ fontSize: 29 }}>{title}</h3>
           <button className="bb-icon-btn" onClick={onClose}><X size={20} /></button>
         </div>
         {children}
