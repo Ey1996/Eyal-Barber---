@@ -367,6 +367,118 @@ const CSS = `
 .bb-root button:focus:not(:focus-visible) { outline: none; }
 .bb-mono-num { font-variant-numeric: tabular-nums; }
 
+/* ---------- looks: themes that also change the shape of the "today" screen ---------- */
+@font-face { font-family: 'BB Secular'; font-weight: 400 900; font-display: swap; size-adjust: 68%; src: url(/fonts/secular-one-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'BB Secular'; font-weight: 400 900; font-display: swap; size-adjust: 68%; src: url(/fonts/secular-one-hebrew-400-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F; }
+@font-face { font-family: 'BB Suez'; font-weight: 400 900; font-display: swap; size-adjust: 70%; src: url(/fonts/suez-one-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'BB Suez'; font-weight: 400 900; font-display: swap; size-adjust: 70%; src: url(/fonts/suez-one-hebrew-400-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F; }
+@font-face { font-family: 'BB Levin'; font-weight: 400 900; font-display: swap; size-adjust: 92%; src: url(/fonts/gveret-levin-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'BB Levin'; font-weight: 400 900; font-display: swap; size-adjust: 92%; src: url(/fonts/gveret-levin-hebrew-400-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F; }
+@font-face { font-family: 'BB Rubik'; font-weight: 400 900; font-display: swap; size-adjust: 60%; src: url(/fonts/rubik-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'BB Rubik'; font-weight: 400 900; font-display: swap; size-adjust: 60%; src: url(/fonts/rubik-hebrew-800-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F; }
+@font-face { font-family: 'BB Rubik Text'; font-weight: 400 500; font-display: swap; size-adjust: 94%; src: url(/fonts/rubik-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'BB Rubik Text'; font-weight: 400 500; font-display: swap; size-adjust: 94%; src: url(/fonts/rubik-hebrew-400-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F; }
+@font-face { font-family: 'BB Rubik Text'; font-weight: 600 800; font-display: swap; size-adjust: 94%; src: url(/fonts/rubik-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'BB Rubik Text'; font-weight: 600 800; font-display: swap; size-adjust: 94%; src: url(/fonts/rubik-hebrew-700-normal.woff2) format('woff2'); unicode-range: U+0590-05FF, U+20AA, U+FB1D-FB4F; }
+
+.bb-root::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); background: var(--status-bg, var(--head)); z-index: 45; }
+.bb-nav { background: var(--nav-bg, var(--bg-elevated)); border-top-color: var(--nav-line, var(--border)); }
+.bb-nav button { color: var(--nav-ink, var(--muted)); }
+.bb-nav button.on { color: var(--nav-on, var(--gold-bright)); }
+.bb-nav button.add { background: var(--nav-add, var(--gold)); color: var(--nav-add-ink, var(--on-gold)); }
+
+@font-face { font-family: 'BB Num'; font-weight: 400 900; font-display: swap; size-adjust: 74%; src: url(/fonts/rubik-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+/* tickets */
+.look-tickets .bb-day { padding: 0 16px; }
+.look-tickets .bb-day-row, .look-tickets .bb-now.ticket {
+  background: #fff; border: 0; border-radius: 12px; position: relative; --stub: 104px;
+  -webkit-mask: radial-gradient(circle 9px at calc(100% - var(--stub)) 0, #0000 97%, #000) 0 0/100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - var(--stub)) 100%, #0000 97%, #000) 0 100%/100% 51% no-repeat;
+  mask: radial-gradient(circle 9px at calc(100% - var(--stub)) 0, #0000 97%, #000) 0 0/100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - var(--stub)) 100%, #0000 97%, #000) 0 100%/100% 51% no-repeat;
+}
+.look-tickets .bb-day-row { grid-template-columns: 88px 1fr auto; gap: 24px; padding: 12px 8px 12px 16px; margin: 10px 0; min-height: 80px; }
+.look-tickets .bb-day-row .t { text-align: center; }
+.look-tickets .bb-day-row::after, .look-tickets .bb-now.ticket::after { content: ""; position: absolute; top: 12px; bottom: 12px; right: 103px; border-right: 2px dashed #CDBD93; }
+.look-tickets .bb-day-row .tag.paid { border: 3px solid #C92C17; color: #C92C17; border-radius: 8px; padding: 1px 9px; font-weight: 700; font-size: 17px; transform: rotate(-8deg); }
+.look-tickets .bb-now.ticket { display: grid; grid-template-columns: 104px 1fr; margin: 6px 16px 14px; }
+.look-tickets .bb-now .stub { background: #C92C17; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px 6px; font-weight: 600; line-height: 1.25; }
+.look-tickets .bb-now .stub b { font-family: var(--fd); font-size: 58px; line-height: 1; }
+.look-tickets .bb-now .stub b.time { font-size: 42px; }
+.look-tickets .bb-now .in { padding: 18px 20px; min-width: 0; }
+.bb-now .name { display: block; font-family: var(--fd); font-weight: 700; font-size: 50px; line-height: 1; background: none; border: 0; padding: 0; color: inherit; text-align: start; max-width: 100%; overflow-wrap: anywhere; }
+.look-tickets .bb-free { background: transparent; border-color: #8A6500; color: var(--cream); }
+.look-tickets .bb-warn, .look-notebook .bb-warn { background: #FFF4C2 !important; }
+
+/* mirror */
+.bb-mirror { display: block; width: 100%; max-width: 350px; margin: 4px auto 0; }
+.bb-mirror circle.bulb { transition: fill .6s, stroke .6s; }
+.look-mirror .bb-now .bb-btn { border-radius: 27px; margin-top: 8px; }
+.look-mirror .bb-now { margin-top: 6px; }
+.look-mirror .bb-now button.hit { all: unset; cursor: pointer; display: block; width: 100%; }
+.look-mirror .bb-now button.hit:focus-visible { outline: 2px solid var(--gold); border-radius: 50%; }
+
+/* color blocks */
+.look-blocks .bb-day { padding: 0 !important; }
+.look-blocks .bb-day > :not(.bb-day-row):not(.bb-free) { margin-left: 18px !important; margin-right: 18px !important; }
+.look-blocks .bb-day > .bb-prompt { width: calc(100% - 36px); }
+.look-blocks .bb-day-row { grid-template-columns: 96px 1fr auto; padding: 14px 20px; border: 0; background: #2A3FE5; color: #fff; min-height: 78px; }
+.look-blocks .bb-day-row.alt { background: #1B2BB4; }
+.look-blocks .bb-day-row .who b { font-family: var(--fd); font-size: 33px; line-height: 1.05; }
+.look-blocks .bb-day-row .who small { color: #D9DEFF; }
+.look-blocks .bb-day-row .t { font-size: 40px; }
+.look-blocks .bb-day-row .bb-round { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.6); color: #fff; }
+.look-blocks .bb-day-row.done { background: #E4E6F2; min-height: 58px; padding: 8px 20px; }
+.look-blocks .bb-day-row.done.alt { background: #D6DAEE; }
+.look-blocks .bb-day-row.done b { color: #434969; font-size: 27px; }
+.look-blocks .bb-day-row.done small, .look-blocks .bb-day-row.done .t { color: #434969; }
+.look-blocks .bb-free { margin: 0; border: 0; border-radius: 0; background: #fff; padding: 0 20px; min-height: 58px; }
+.look-blocks .bb-free b { color: #2A3FE5; }
+.look-blocks .bb-head.today { background: #fff; color: #10163A; --head-ink: #10163A; --head-muted: #555B80; padding-bottom: 12px; }
+.look-blocks .bb-now.block { margin: 0; background: linear-gradient(270deg, #FF7D5F 0 60%, #FF5C39 60%); color: #250800; padding: 20px; }
+.look-blocks .bb-now.block .bb-btn { background: #250800; color: #fff; border-radius: 8px; }
+.look-blocks .bb-now.block .line { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.look-blocks .bb-now.block .num { flex: none; text-align: end; font-size: 16px; font-weight: 600; }
+.look-blocks .bb-now.block .num b { font-family: 'Barlow Condensed', sans-serif; font-size: 84px; line-height: .82; display: block; }
+.look-blocks .bb-now.block .num b.time { font-size: 48px; line-height: 1; }
+
+/* notebook */
+.look-notebook .bb-paper { position: relative; }
+.look-notebook .bb-paper::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100px; width: 2px; background: #E58A8A; }
+.look-notebook .bb-paper > * { position: relative; }
+.look-notebook .bb-day { padding: 0; }
+.look-notebook .bb-day > :not(.bb-day-row):not(.bb-free) { margin-left: 18px !important; margin-right: 18px !important; }
+.look-notebook .bb-day > .bb-prompt { width: calc(100% - 36px); }
+.look-notebook .bb-day-row { grid-template-columns: 80px 1fr auto; gap: 14px; padding: 2px 18px; min-height: 60px; border-color: #B9CDE8; }
+.look-notebook .bb-day-row .t { font-size: 32px; text-align: start; }
+.look-notebook .bb-day-row .who b { font-family: var(--fd); font-size: 34px; line-height: 1.1; padding-inline-end: 6px; }
+.look-notebook .bb-day-row .who small { font-family: var(--fd); font-size: 22px; line-height: 1.1; }
+.look-notebook .bb-day-row.done b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.look-notebook .bb-day-row.done small { display: none; }
+.look-notebook .bb-day-row .tag { font-family: var(--fd); font-size: 25px; }
+.look-notebook .bb-free { margin: 0; border: 0; border-bottom: 1px solid #B9CDE8; border-radius: 0; background: none; min-height: 56px; padding: 0 114px 0 18px; font-family: var(--fd); font-size: 24px; }
+.look-notebook .bb-free b { text-decoration: underline; text-underline-offset: 4px; }
+.look-notebook .bb-now.note { margin: 0; padding: 14px 114px 16px 18px; border-bottom: 1px solid #B9CDE8; }
+.look-notebook .bb-now.note .name { display: inline; background: linear-gradient(#0000 30%, #FFE45C 30% 88%, #0000 88%); padding: 0 6px; }
+.look-notebook .bb-now.note p { font-family: var(--fd); font-size: 25px; line-height: 1.15; color: var(--muted); }
+.look-notebook .bb-now.note .bb-btn { font-family: var(--fd); font-size: 28px; }
+
+.bb-looks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+.bb-looks button { padding: 0; border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg-elevated); color: var(--cream); font-family: var(--fb); font-weight: 700; font-size: 15px; cursor: pointer; }
+.bb-looks button.on { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-wash); }
+.bb-looks svg { display: block; width: 100%; height: auto; }
+.bb-looks span { display: block; padding: 9px 6px; }
+
+.bb-list-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.bb-list-row .n { flex: 1; min-width: 0; background: none; border: 0; padding: 0; color: inherit; font-family: var(--fb); text-align: start; cursor: pointer; }
+.bb-list-row .n b { display: block; font-size: 18px; line-height: 1.25; }
+.bb-list-row .n span { display: block; font-size: 14.5px; color: var(--muted); }
+.bb-list-row .t { font-family: var(--fd); font-weight: 700; font-size: 33px; line-height: 1; width: 76px; flex: none; }
+.bb-wa { background: #1B7A4E; color: #fff; text-decoration: none; }
+.bb-prompt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; margin: 10px 0; padding: 0 16px; border: 1.5px solid var(--border-light); border-radius: var(--r-md); background: var(--bg-card); color: var(--cream); font-family: var(--fb); font-size: 16px; font-weight: 700; cursor: pointer; text-align: start; }
+.bb-prompt b { color: var(--gold-bright); white-space: nowrap; }
+.bb-bubble { background: #E3F4DA; color: #12301F; border-radius: 14px 2px 14px 14px; padding: 12px 14px; font-size: 16px; white-space: pre-wrap; }
+.bb-meth { display: grid; grid-template-columns: 70px 1fr auto; gap: 10px; align-items: center; min-height: 38px; font-size: 16px; }
+.bb-meth i { display: block; height: 14px; border-radius: 7px; background: var(--gold); min-width: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   .bb-toast, .bb-success-circle, .bb-modal, .bb-skel, .bb-pulse-dot.ok, .bb-pole i { animation: none !important; }
 }
@@ -753,7 +865,7 @@ const THEMES = {
     label: "שיש ופליז (בהיר)",
     swatch: "linear-gradient(135deg, #F4F0E8 50%, #9A7330 50%)",
     vars: {
-      "--bg": "#F4F0E8", "--bg-elevated": "#FBF9F4", "--bg-card": "#FFFFFF", "--bg-hover": "#EFE9DE",
+      "--status-bg": "#1E1A14", "--bg": "#F4F0E8", "--bg-elevated": "#FBF9F4", "--bg-card": "#FFFFFF", "--bg-hover": "#EFE9DE",
       "--border": "#E2DACB", "--border-light": "#D3C8B4",
       "--gold": "#9A7330", "--gold-bright": "#7A5A1C", "--gold-dim": "#C2A56B",
       "--gold-wash": "rgba(154, 115, 48, 0.1)", "--cream": "#1E1A14",
@@ -825,6 +937,87 @@ const THEMES = {
       "--head": "#40240F", "--head-muted": "#D5B99D", "--p3": "#7D4A22",
     },
   },
+  tickets: {
+    label: "כרטיסים", look: "tickets",
+    swatch: "linear-gradient(135deg, #F5B916 50%, #C92C17 50%)",
+    vars: {
+      "--bg": "#F5B916", "--bg-elevated": "#FFFFFF", "--bg-card": "#FFFFFF", "--bg-hover": "#FFF1C4",
+      "--border": "#E3CB85", "--border-light": "#B78F1E",
+      "--gold": "#1B1407", "--gold-bright": "#8F1D0E", "--gold-dim": "#8A6A1C",
+      "--gold-wash": "rgba(27, 20, 7, 0.08)", "--cream": "#1B1407",
+      "--muted": "#54451F", "--muted-dim": "#5F5029",
+      "--success": "#14532F", "--success-wash": "rgba(20, 83, 47, 0.12)",
+      "--danger": "#A3200F", "--danger-wash": "rgba(163, 32, 15, 0.1)",
+      "--warning": "#6E3F00", "--warning-wash": "#FFF1C4",
+      "--on-gold": "#FFFFFF", "--topbar-bg": "rgba(245, 185, 22, 0.95)",
+      "--accent-2": "#1B1407", "--on-accent-2": "#FFFFFF", "--done": "#5A4A20", "--done-wash": "rgba(90, 74, 32, 0.14)",
+      "--head": "#F5B916", "--head-ink": "#1B1407", "--head-muted": "#4A3B12", "--status-bg": "#1B1407",
+      "--nav-bg": "#1B1407", "--nav-line": "#1B1407", "--nav-ink": "#CDBF9F", "--nav-on": "#F5B916", "--nav-add": "#F5B916", "--nav-add-ink": "#1B1407",
+      "--fd": "'BB Num', 'BB Suez', serif", "--fb": "'BB Rubik Text', 'Assistant', sans-serif",
+      "--series-1": "#2a78d6", "--series-2": "#eb6834", "--series-3": "#1baf7a", "--series-4": "#8a5a00", "--series-5": "#c2407a", "--series-6": "#008300", "--series-7": "#6250d6",
+      "--exp-1": "#C8443A", "--exp-2": "#8F2C25", "--exp-3": "#E58A80", "--exp-4": "#6B211C", "--exp-5": "#F0B4AC", "--exp-6": "#B8644F",
+    },
+  },
+  mirror: {
+    label: "מראה עם נורות", look: "mirror",
+    swatch: "linear-gradient(135deg, #4A0F22 50%, #FFCF6B 50%)",
+    vars: {
+      "--bg": "#4A0F22", "--bg-elevated": "#541529", "--bg-card": "#5D1B31", "--bg-hover": "#6E2740",
+      "--border": "#73304A", "--border-light": "#935068",
+      "--gold": "#FFCF6B", "--gold-bright": "#FFD98A", "--gold-dim": "#B8874A",
+      "--gold-wash": "rgba(255, 207, 107, 0.14)", "--cream": "#FCEBDD",
+      "--muted": "#DFB9B5", "--muted-dim": "#D2A5A4",
+      "--success": "#97E0B0", "--success-wash": "rgba(151, 224, 176, 0.14)",
+      "--danger": "#FFA598", "--danger-wash": "rgba(255, 165, 152, 0.14)",
+      "--warning": "#FFBE73", "--warning-wash": "rgba(255, 190, 115, 0.12)",
+      "--on-gold": "#3A0A19", "--topbar-bg": "rgba(74, 15, 34, 0.94)",
+      "--head": "#4A0F22", "--head-muted": "#DFB9B5",
+      "--nav-bg": "#380917", "--nav-line": "#5D1B31", "--nav-ink": "#DFB9B5", "--nav-on": "#FFCF6B",
+      "--fd": "'BB Secular', sans-serif",
+    },
+  },
+  blocks: {
+    label: "פסי צבע", look: "blocks",
+    swatch: "linear-gradient(135deg, #2A3FE5 50%, #FF5C39 50%)",
+    vars: {
+      "--bg": "#FFFFFF", "--bg-elevated": "#FFFFFF", "--bg-card": "#F1F3FB", "--bg-hover": "#E1E5F6",
+      "--border": "#D9DDEF", "--border-light": "#B7BEE0",
+      "--gold": "#2A3FE5", "--gold-bright": "#2235CC", "--gold-dim": "#8E99EE",
+      "--gold-wash": "rgba(42, 63, 229, 0.08)", "--cream": "#10163A",
+      "--muted": "#555B80", "--muted-dim": "#5F658A",
+      "--success": "#1B7A4E", "--success-wash": "rgba(27, 122, 78, 0.1)",
+      "--danger": "#B8280E", "--danger-wash": "rgba(184, 40, 14, 0.08)",
+      "--warning": "#9A5200", "--warning-wash": "rgba(154, 82, 0, 0.09)",
+      "--on-gold": "#FFFFFF", "--topbar-bg": "rgba(255, 255, 255, 0.95)",
+      "--accent-2": "#10163A", "--on-accent-2": "#FFFFFF", "--done": "#5A618A", "--done-wash": "rgba(90, 97, 138, 0.14)",
+      "--head": "#2A3FE5", "--head-ink": "#FFFFFF", "--head-muted": "#D9DEFF", "--status-bg": "#10163A",
+      "--nav-bg": "#10163A", "--nav-line": "#10163A", "--nav-ink": "#B9BFE2", "--nav-on": "#FFFFFF", "--nav-add": "#FF5C39", "--nav-add-ink": "#250800",
+      "--fd": "'Barlow Condensed', 'BB Rubik', sans-serif", "--fb": "'BB Rubik Text', 'Assistant', sans-serif",
+      "--series-1": "#2a78d6", "--series-2": "#eb6834", "--series-3": "#1baf7a", "--series-4": "#eda100", "--series-5": "#e87ba4", "--series-6": "#008300", "--series-7": "#6250d6",
+      "--exp-1": "#C8443A", "--exp-2": "#8F2C25", "--exp-3": "#E58A80", "--exp-4": "#6B211C", "--exp-5": "#F0B4AC", "--exp-6": "#B8644F",
+    },
+  },
+  notebook: {
+    label: "מחברת תורים", look: "notebook",
+    swatch: "linear-gradient(135deg, #1F5B4A 50%, #FFE45C 50%)",
+    vars: {
+      "--bg": "#FCFCF7", "--bg-elevated": "#FFFFFF", "--bg-card": "#F3F5EC", "--bg-hover": "#E8ECDD",
+      "--border": "#CBD8E6", "--border-light": "#A9BDD6",
+      "--gold": "#C4362B", "--gold-bright": "#AE2A20", "--gold-dim": "#D08A84",
+      "--gold-wash": "rgba(196, 54, 43, 0.08)", "--cream": "#1C2F6B",
+      "--muted": "#4F5F94", "--muted-dim": "#5A699B",
+      "--success": "#1B7A4E", "--success-wash": "rgba(27, 122, 78, 0.1)",
+      "--danger": "#AE2A20", "--danger-wash": "rgba(174, 42, 32, 0.08)",
+      "--warning": "#945500", "--warning-wash": "rgba(255, 228, 92, 0.35)",
+      "--on-gold": "#FFFFFF", "--topbar-bg": "rgba(252, 252, 247, 0.95)",
+      "--accent-2": "#1C2F6B", "--on-accent-2": "#FFFFFF", "--done": "#4F5F94", "--done-wash": "rgba(79, 95, 148, 0.14)",
+      "--head": "#1F5B4A", "--head-ink": "#F7F3E3", "--head-muted": "#C9DCD0",
+      "--nav-bg": "#1F5B4A", "--nav-line": "#1F5B4A", "--nav-ink": "#C9DCD0", "--nav-on": "#FFFFFF", "--nav-add": "#F7F3E3", "--nav-add-ink": "#1F5B4A",
+      "--fd": "'BB Levin', cursive",
+      "--series-1": "#2a78d6", "--series-2": "#eb6834", "--series-3": "#1baf7a", "--series-4": "#eda100", "--series-5": "#e87ba4", "--series-6": "#008300", "--series-7": "#6250d6",
+      "--exp-1": "#C8443A", "--exp-2": "#8F2C25", "--exp-3": "#E58A80", "--exp-4": "#6B211C", "--exp-5": "#F0B4AC", "--exp-6": "#B8644F",
+    },
+  },
 };
 
 /* ============================================================================
@@ -888,6 +1081,12 @@ function untrustPhone() {
   try { window.localStorage.removeItem(TRUST_KEY); } catch (e) {}
 }
 
+// last theme seen on this device, so the app opens in it instead of flashing the default one
+const THEME_CACHE_KEY = "bb_theme";
+function cachedTheme() {
+  try { const t = window.localStorage.getItem(THEME_CACHE_KEY); return THEMES[t] ? t : "gold"; } catch (e) { return "gold"; }
+}
+
 export default function BarberApp() {
   const ADMIN_EMAIL_DEFAULT = ""; // set in Settings (stored in the database), never hard-coded in the public code
   const [trustedStart] = useState(isTrustedPhone); // this phone already logged in as admin
@@ -901,7 +1100,7 @@ export default function BarberApp() {
      logs, expenses, journal, notifications. */
   const APPT_PUBLIC_FIELDS = "id, date:data->>date, time:data->>time, status:data->>status, duration:data->>duration, serviceName:data->>serviceName, price:data->>price";
   const [adminEmail, setAdminEmail] = useSetting("admin_email", ADMIN_EMAIL_DEFAULT);
-  const [themeId, setThemeId] = useSetting("theme", "gold");
+  const [themeId, setThemeId] = useSetting("theme", cachedTheme());
   const [businessName, setBusinessName] = useSetting("business_name", "בארבר שופ | TEL AVIV");
   const [logo, setLogo] = useSetting("logo", null);
   const [services, setServices] = usePersistentList("services", INITIAL_SERVICES);
@@ -1021,11 +1220,14 @@ export default function BarberApp() {
 
   const themeVars = THEMES[themeId]?.vars || THEMES.gold.vars;
   // the strip behind the phone's clock and the overscroll area follow the theme
-  useEffect(() => { document.body.style.background = themeVars["--bg"]; }, [themeId]);
+  useEffect(() => {
+    document.body.style.background = themeVars["--bg"];
+    try { window.localStorage.setItem(THEME_CACHE_KEY, themeId); } catch (e) {}
+  }, [themeId]);
 
   return (
     <ErrorBoundary>
-    <div className="bb-root" style={themeVars}>
+    <div className={`bb-root ${THEMES[themeId]?.look ? `look-${THEMES[themeId].look}` : ""}`} style={themeVars}>
       <style>{CSS}</style>
 
       {view === "landing" && (
@@ -2019,6 +2221,9 @@ const ADMIN_TABS = [
   { id: "unpaid", label: "לתשלום", icon: Banknote, main: true },
   { id: "finance", label: "כספים", icon: Wallet, main: true },
   { id: "more", label: "עוד", icon: List, main: true },
+  { id: "reminders", label: "תזכורות", icon: MessageCircle },
+  { id: "winback", label: "מי צריך לחזור", icon: RotateCcw },
+  { id: "dayclose", label: "סגירת יום", icon: CheckCheck },
   { id: "clients", label: "לקוחות", icon: Users },
   { id: "journal", label: "יומן", icon: BookOpen },
   { id: "services", label: "שירותים", icon: Scissors },
@@ -2091,6 +2296,7 @@ function AdminView(props) {
   const [booking, setBooking] = useState(null); // null | {} | { date, time, client }
   const [sheet, setSheet] = useState(null); // client card: { client?, name, appt? }
   const [editingAppt, setEditingAppt] = useState(null);
+  const [recurring, setRecurring] = useState(null); // { client, name }
   const [bellOpen, setBellOpen] = useState(false);
   const [popupNotif, setPopupNotif] = useState(null);
   const prevTopNotifId = useRef(adminNotifications?.[0]?.id ?? null);
@@ -2208,6 +2414,25 @@ function AdminView(props) {
   }
 
   const tabInfo = ADMIN_TABS.find((t) => t.id === tab);
+  const winbackCount = useMemo(() => (tab === "more" ? overdueClients(clients, appointments).length : 0), [tab, clients, appointments]);
+
+  function createSeries(slots, base) {
+    let clientId = base.clientId;
+    if (!clientId) {
+      clientId = uid();
+      setClients((cs) => [{ id: clientId, name: base.clientName, phone: base.phone || "", note: "", defaultDuration: base.duration }, ...cs]);
+    }
+    const seriesId = uid();
+    const made = slots.map((x) => ({ ...base, ...x, id: uid(), clientId, seriesId, createdAt: Date.now() }));
+    setAppointments((as) => [...as, ...made]);
+    Promise.all(made.map((a) => remoteInsertRow("appointments", a))).then((res) => {
+      const bad = res.filter((x) => !x.ok);
+      if (bad.length) pushToast && pushToast(`⚠️ ${bad.length} מהתורים לא נשמרו: ${bad[0].reason}`, { type: "danger", duration: 10000 });
+    });
+    logActivity(`נקבע תור קבוע ל${base.clientName}: ${made.length} תורים מ־${made[0].date}`);
+    vibrate(15);
+    setRecurring(null);
+  }
   const thisMonth = fmtDateKey(new Date()).slice(0, 7);
   const head = (() => {
     if (tab === "unpaid") {
@@ -2248,6 +2473,7 @@ function AdminView(props) {
           {...props}
           bell={bell}
           writeAppt={writeAppt}
+          onGo={setTab}
           onBook={setBooking}
           onOpenClient={openClient}
           showMoney={financeOpen}
@@ -2270,6 +2496,11 @@ function AdminView(props) {
             {tab === "finance" && (financeOpen ? <FinanceTab {...props} /> : <FinanceLock onUnlock={() => setFinanceOpen(true)} />)}
             {tab === "appointments" && <AppointmentsTab {...props} onBook={setBooking} />}
             {tab === "unpaid" && <UnpaidTab {...props} onOpenClient={openClient} />}
+            {tab === "reminders" && <RemindersTab appointments={appointments} clients={clients} writeAppt={writeAppt} onOpenClient={openClient} />}
+            {tab === "winback" && <WinbackTab clients={clients} setClients={setClients} appointments={appointments} onOpenClientCard={(c) => setSheet({ clientId: c.id, name: c.name })} />}
+            {tab === "dayclose" && (financeOpen
+              ? <DayCloseTab appointments={appointments} clients={clients} services={services} writeAppt={writeAppt} logActivity={logActivity} pushToast={pushToast} undoStash={props.undoStash} onOpenClient={openClient} />
+              : <FinanceLock title="קוד לסיכום היום" onUnlock={() => setFinanceOpen(true)} />)}
             {tab === "journal" && <JournalTab {...props} />}
             {tab === "clients" && <ClientsTab {...props} />}
             {tab === "services" && <ServicesTab {...props} />}
@@ -2280,7 +2511,7 @@ function AdminView(props) {
               <div className="bb-more" style={{ padding: "0 18px" }}>
                 {ADMIN_TABS.filter((t) => !t.main).map((t) => (
                   <button key={t.id} onClick={() => setTab(t.id)}>
-                    <t.icon size={22} /> {t.label}{t.id === "clients" && <small>{clients.length}</small>}
+                    <t.icon size={22} /> {t.label}{t.id === "clients" && <small>{clients.length}</small>}{t.id === "winback" && winbackCount > 0 && <small>{winbackCount}</small>}
                   </button>
                 ))}
                 {editingName ? (
@@ -2332,11 +2563,13 @@ function AdminView(props) {
           services={services}
           onSaveClient={(patch) => { setClients((cs) => cs.map((c) => (c.id === sheet.clientId ? { ...c, ...patch } : c))); logActivity(`פרטי הלקוח ${sheet.name} עודכנו`); }}
           onBook={(client) => { setSheet(null); setBooking({ client }); }}
+          onRecurring={(client) => { setSheet(null); setRecurring({ client, name: sheet.name }); }}
           onEditAppt={(a) => { setSheet(null); setEditingAppt(a); }}
           onDeleteAppt={(a) => { setSheet(null); deleteAppt(a); }}
           onClose={() => setSheet(null)}
         />
       )}
+      {recurring && <RecurringSheet client={recurring.client} name={recurring.name} appointments={appointments} services={services} onCreate={createSeries} onClose={() => setRecurring(null)} />}
       {editingAppt && (
         <EditAppointmentModal
           appt={editingAppt}
@@ -2469,7 +2702,7 @@ function dayTimeline(dateKey, appts, fromMinute) {
 }
 
 /* ---------- TODAY — who is in the chair, who is next, and one tap to finish and get paid ---------- */
-function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMoney, onOpenBackup, appointments, clients, services, setAppointments, setAdminNotifications, logActivity, pushToast }) {
+function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMoney, onShowMoney, onOpenBackup, appointments, clients, services, setAppointments, setAdminNotifications, logActivity, pushToast }) {
   const [paying, setPaying] = useState(null); // appointment being finished
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -2517,17 +2750,66 @@ function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMone
   const revenue = today.reduce((n, a) => n + apptPrice(a, services), 0);
 
   function finish(a, amount, method) {
-    const { startedAt, ...rest } = a;
-    if (method) {
-      writeAppt({ ...rest, status: "done", price: amount, paidAt: Date.now(), paymentMethod: method, servedAt: Date.now() });
-      logActivity(`תשלום אושר: ${a.clientName} · ₪${amount} · ${payLabel(method)} · ${a.date} ${a.time}`);
-    } else {
-      writeAppt({ ...rest, price: amount, servedAt: Date.now() });
-      logActivity(`${a.clientName} הסתפר וישלם אחר כך · ₪${amount}`);
-    }
-    vibrate(15);
+    payAppt(a, amount, method, writeAppt, logActivity);
     setPaying(null);
   }
+
+  const look = THEMES[themeId]?.look || "";
+  /* the "in the chair" panel, one version per look */
+  const title = current ? current.clientName : next ? "הכיסא פנוי" : today.length ? "סיימת להיום" : "אין תורים היום";
+  const leftText = left > 1 ? `נשארו ${left} דקות` : left === 1 ? "נשארה דקה" : left === 0 ? "הזמן נגמר" : `חריגה של ${-left} דק׳`;
+  const note = current ? noteOf(current) : "";
+  const action = current
+    ? <button className="bb-btn bb-btn-primary" onClick={() => setPaying(current)}>סיימתי עם {first(current)}</button>
+    : next
+      ? <button className="bb-btn bb-btn-primary" onClick={() => { writeAppt({ ...next, startedAt: Date.now() }); vibrate(12); }}>{first(next)} התיישב</button>
+      : null;
+  const nameTag = current ? <button className="name" onClick={() => onOpenClient(current)}>{title}</button> : <div className="name">{title}</div>;
+  const unit = left < 0 ? "דק׳ חריגה" : left === 1 ? "דקה נשארה" : "דקות נשארו";
+
+  const panel = look === "tickets" ? (
+    <div className="bb-now ticket">
+      <div className="stub">
+        {current ? <><b>{Math.abs(left)}</b>{unit}</> : next ? <>הבא<b className="time">{next.time}</b></> : <Scissors size={34} />}
+      </div>
+      <div className="in">{nameTag}{note && <p>{note}</p>}{action}</div>
+    </div>
+  ) : look === "mirror" ? (
+    <div className="bb-now">
+      <MirrorTimer total={length} left={current ? left : 0} title={title} sub={current ? leftText : next ? `הבא ב־${next.time}` : ""} note={note} onClick={current ? () => onOpenClient(current) : null} />
+      {action}
+    </div>
+  ) : look === "blocks" ? (
+    <div className="bb-now block">
+      <div className="line">
+        {nameTag}
+        {current ? <div className="num"><b>{Math.abs(left)}</b>{unit}</div> : next ? <div className="num"><b className="time">{next.time}</b>הבא בתור</div> : null}
+      </div>
+      {note && <p>{note}</p>}
+      {action}
+    </div>
+  ) : look === "notebook" ? (
+    <div className="bb-now note">
+      {nameTag}
+      {(current || next) && <p>{current ? leftText : `הבא ב־${next.time}`}{note ? `. ${note}` : ""}</p>}
+      {action}
+    </div>
+  ) : (
+    <div className="bb-now">
+      <div className="bb-now-who">
+        {current ? <button className="bb-serif" onClick={() => onOpenClient(current)}>{title}</button> : <div className="bb-serif">{title}</div>}
+        {current ? <span className="left">{leftText}</span> : next ? <span className="left">הבא ב־{next.time}</span> : null}
+      </div>
+      {current && <div className="bb-pole"><i style={{ width: `${Math.max(4, Math.min(100, (elapsed / length) * 100))}%` }} /></div>}
+      {note && <p>{note}</p>}
+      {action}
+    </div>
+  );
+  const panelInHead = !look || look === "mirror";
+
+
+  const reminders = nextReminderDay(appointments);
+  const toRemind = reminders.key && dayDiff(todayKey, reminders.key) === 1 ? reminders.list.filter((a) => !a.remindedAt).length : 0;
 
   // shown only when something needs attention
   const [dbOk, setDbOk] = useState(true);
@@ -2542,7 +2824,7 @@ function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMone
 
   return (
     <>
-      <div className="bb-head">
+      <div className="bb-head today">
         <div className="bb-head-row">
           <h1 className="bb-serif">{DOW_FULL_HE[now.getDay()]}</h1>
           <span className="sub">
@@ -2550,36 +2832,15 @@ function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMone
           </span>
           {bell}
         </div>
-        <div className="bb-now">
-          {current ? (
-            <>
-              <div className="bb-now-who">
-                <button className="bb-serif" onClick={() => onOpenClient(current)}>{current.clientName}</button>
-                <span className="left">{left > 1 ? `נשארו ${left} דקות` : left === 1 ? "נשארה דקה" : left === 0 ? "הזמן נגמר" : `חריגה של ${-left} דק׳`}</span>
-              </div>
-              <div className="bb-pole"><i style={{ width: `${Math.max(4, Math.min(100, (elapsed / length) * 100))}%` }} /></div>
-              {noteOf(current) && <p>{noteOf(current)}</p>}
-              <button className="bb-btn bb-btn-primary" onClick={() => setPaying(current)}>סיימתי עם {first(current)}</button>
-            </>
-          ) : next ? (
-            <>
-              <div className="bb-now-who">
-                <div className="bb-serif">הכיסא פנוי</div>
-                <span className="left">הבא ב־{next.time}</span>
-              </div>
-              <button className="bb-btn bb-btn-primary" onClick={() => { writeAppt({ ...next, startedAt: Date.now() }); vibrate(12); }}>{first(next)} התיישב</button>
-            </>
-          ) : (
-            <div className="bb-now-who"><div className="bb-serif">{today.length ? "סיימת להיום" : "אין תורים היום"}</div></div>
-          )}
-        </div>
+        {panelInHead && panel}
       </div>
-
+      <div className="bb-paper">
+      {!panelInHead && panel}
       <div className="bb-day" style={{ paddingTop: 10 }}>
         {!dbOk && <div className="bb-card" style={{ margin: "8px 0", color: "var(--danger)", background: "var(--danger-wash)" }}>אין חיבור לשרת כרגע. שינויים עלולים לא להישמר.</div>}
 
         {pendingRequests.length > 0 && (
-          <div className="bb-card" style={{ border: "1.5px solid var(--warning)", background: "var(--warning-wash)", margin: "8px 0 12px", padding: "12px 14px 4px" }}>
+          <div className="bb-card bb-warn" style={{ border: "1.5px solid var(--warning)", background: "var(--warning-wash)", margin: "8px 0 12px", padding: "12px 14px 4px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 36 }}>
               <b style={{ fontSize: 16, color: "var(--warning)", flex: 1 }}>{pendingRequests.length === 1 ? "בקשה לתור מחכה לך" : `${pendingRequests.length} בקשות לתור מחכות לך`}</b>
               {pendingRequests.length > 1 && <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => decide(pendingRequests, "confirmed")}>אישור הכול</button>}
@@ -2600,8 +2861,10 @@ function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMone
           </div>
         )}
 
+        {toRemind > 0 && <button className="bb-prompt" onClick={() => onGo("reminders")}><span>{toRemind === 1 ? "לקוח אחד מחר עוד לא קיבל תזכורת" : `${toRemind} לקוחות מחר עוד לא קיבלו תזכורת`}</span><b>לתזכורות</b></button>}
+        {today.length > 0 && !current && !next && <button className="bb-prompt" onClick={() => onGo("dayclose")}><span>היום נגמר</span><b>סגירת יום</b></button>}
         {nextDay && <h2 className="bb-serif" style={{ fontSize: 32, margin: "14px 0 4px" }}>{DOW_FULL_HE[shownDate.getDay()]} {shownDate.getDate()}/{shownDate.getMonth() + 1}</h2>}
-        {items.map((it) => {
+        {items.map((it, idx) => {
           if (it.free) {
             const [from, to] = it.free;
             return (
@@ -2615,14 +2878,14 @@ function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMone
           const done = a.status === "done";
           const owes = !done && a.servedAt;
           return (
-            <div key={a.id} className={`bb-day-row ${done || owes ? "done" : ""}`}>
+            <div key={a.id} className={`bb-day-row ${done || owes ? "done" : ""} ${idx % 2 ? "alt" : ""}`}>
               <span className="t">{a.time}</span>
               <button className="who" onClick={() => onOpenClient(a)}>
                 <b>{a.clientName}</b>
-                <small>{done ? "הסתיים" : owes ? "הסתפר" : a.status === "pending" ? "מחכה לאישור שלך" : noteOf(a) || a.serviceName}</small>
+                <small>{done ? (look === "tickets" ? `₪${apptPrice(a, services)}${a.paymentMethod ? ` ${payLabel(a.paymentMethod)}` : ""}` : "הסתיים") : owes ? "הסתפר" : a.status === "pending" ? "מחכה לאישור שלך" : noteOf(a) || a.serviceName}</small>
               </button>
               {done ? (
-                <span className="tag">₪{apptPrice(a, services)}{a.paymentMethod ? ` ${payLabel(a.paymentMethod)}` : ""}</span>
+                look === "tickets" ? <span className="tag paid">שולם</span> : <span className="tag">₪{apptPrice(a, services)}{a.paymentMethod ? ` ${payLabel(a.paymentMethod)}` : ""}</span>
               ) : owes ? (
                 <button className="bb-textlink" style={{ color: "var(--warning)" }} onClick={() => setPaying(a)}>עוד לא שילם</button>
               ) : a.status === "confirmed" && !nextDay ? (
@@ -2643,8 +2906,344 @@ function TodayTab({ bell, writeAppt, onBook, onOpenClient, showMoney, onShowMone
         </div>
       </div>
 
+      </div>
       {paying && <PaySheet appt={paying} price={apptPrice(paying, services)} onPay={(amount, method) => finish(paying, amount, method)} onClose={() => setPaying(null)} />}
     </>
+  );
+}
+
+/* barber's mirror: a bulb per minute, going out as the time passes */
+function MirrorTimer({ total, left, title, sub, note, onClick }) {
+  const bulbs = total > 0 && total <= 30 ? total : 20;
+  const lit = total > 0 ? Math.max(0, Math.min(bulbs, Math.ceil((left / total) * bulbs))) : 0;
+  const over = total > 0 && left <= 0;
+  const long = title.length > 10;
+  const art = (
+    <svg className="bb-mirror" viewBox="0 0 360 344" role="img" aria-label={`${title}. ${sub}`}>
+      <defs><radialGradient id="bbGlow"><stop offset="0" stopColor="#FFCF6B" stopOpacity=".75" /><stop offset="1" stopColor="#FFCF6B" stopOpacity="0" /></radialGradient></defs>
+      <circle cx="180" cy="172" r="167" fill="#5D172D" />
+      <circle cx="180" cy="172" r="128" fill={over ? "#93263B" : "#74233C"} />
+      {Array.from({ length: bulbs }, (_, i) => {
+        const a = ((i * 360) / bulbs - 90) * (Math.PI / 180);
+        const x = 180 + 148 * Math.cos(a), y = 172 + 148 * Math.sin(a);
+        const on = i >= bulbs - lit;
+        return (
+          <g key={i}>
+            {on && <circle cx={x} cy={y} r="24" fill="url(#bbGlow)" />}
+            <circle className="bulb" cx={x} cy={y} r={bulbs > 24 ? 8 : 10.5} fill={on ? "#FFF1C9" : "#6A2438"} stroke={on ? "#FFCF6B" : "#7F3249"} strokeWidth="2.5" />
+          </g>
+        );
+      })}
+      <foreignObject x="68" y="82" width="224" height="180">
+        <div style={{ height: 180, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", color: "#FCEBDD", gap: 8 }}>
+          <div style={{ fontFamily: "var(--fd)", fontSize: long ? 44 : 56, lineHeight: 1 }}>{title}</div>
+          {sub && <div style={{ fontSize: 19 }}>{sub}</div>}
+          {note && <div style={{ fontSize: 15, lineHeight: 1.3, color: "#EBCBC5", maxHeight: 40, overflow: "hidden" }}>{note}</div>}
+        </div>
+      </foreignObject>
+    </svg>
+  );
+  return onClick ? <button className="hit" onClick={onClick}>{art}</button> : art;
+}
+
+/* ---------- messages to clients: always opened in WhatsApp, never sent by the app ---------- */
+function waLink(phone, text) {
+  const d = normPhone(phone);
+  if (d.length < 9) return null;
+  return `https://wa.me/972${d.replace(/^0/, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+const firstName = (n) => (n || "").trim().split(/\s+/)[0] || "";
+const dayDiff = (fromKey, toKey) => Math.round((new Date(`${toKey}T12:00:00`) - new Date(`${fromKey}T12:00:00`)) / 86400000);
+const shortDate = (key) => { const d = new Date(`${key}T00:00:00`); return `${d.getDate()}/${d.getMonth() + 1}`; };
+const dayWord = (key) => {
+  const diff = dayDiff(fmtDateKey(new Date()), key);
+  return diff === 0 ? "היום" : diff === 1 ? "מחר" : `ביום ${DOW_FULL_HE[new Date(`${key}T00:00:00`).getDay()]} ${shortDate(key)}`;
+};
+const findClient = (clients, a) => clients.find((c) => c.id === a.clientId) || clients.find((c) => normName(c.name) === normName(a.clientName)) || null;
+
+const REMINDER_DEFAULT = "היי {שם}, מזכיר שיש לך תור {יום} ב־{שעה}. נתראה!";
+const fillReminder = (tpl, a) => tpl.replaceAll("{שם}", firstName(a.clientName)).replaceAll("{יום}", dayWord(a.date)).replaceAll("{שעה}", a.time);
+
+// the next day that has confirmed appointments still ahead
+function nextReminderDay(appointments) {
+  const today = fmtDateKey(new Date());
+  const ahead = appointments.filter((a) => a.status === "confirmed" && a.date > today).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const key = ahead[0]?.date || null;
+  return { key, list: ahead.filter((a) => a.date === key) };
+}
+
+function RemindersTab({ appointments, clients, writeAppt, onOpenClient }) {
+  const [template, setTemplate] = useSetting("reminder_template", REMINDER_DEFAULT);
+  const [draft, setDraft] = useState(null); // null = not editing
+  const { key, list } = nextReminderDay(appointments);
+  if (!list.length) return <EmptyState icon={MessageCircle} title="אין למי להזכיר" subtitle="כשיהיו תורים ביום הבא, הלקוחות יופיעו כאן עם הודעה מוכנה" />;
+  const sent = list.filter((a) => a.remindedAt).length;
+  return (
+    <div style={{ padding: "0 18px" }}>
+      <h2 className="bb-serif" style={{ fontSize: 34, margin: "0 0 4px" }}>{DOW_FULL_HE[new Date(`${key}T00:00:00`).getDay()]} {shortDate(key)}</h2>
+      <p style={{ margin: "0 0 12px", color: "var(--muted)" }}>{sent === list.length ? "עברת על כולם" : `${list.length} תורים, עברת על ${sent}`}</p>
+      {draft === null ? (
+        <>
+          <div className="bb-bubble">{fillReminder(template || REMINDER_DEFAULT, list[0])}</div>
+          <button className="bb-textlink" style={{ paddingInlineStart: 0 }} onClick={() => setDraft(template || REMINDER_DEFAULT)}>שינוי הנוסח</button>
+        </>
+      ) : (
+        <div className="bb-field">
+          <label htmlFor="bb-tpl">הנוסח. המילים בסוגריים מתחלפות לבד</label>
+          <textarea id="bb-tpl" rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => { setTemplate(draft.trim() || REMINDER_DEFAULT); setDraft(null); }}>שמירה</button>
+            <button className="bb-btn bb-btn-ghost bb-btn-sm" onClick={() => setDraft(null)}>ביטול</button>
+          </div>
+        </div>
+      )}
+      {list.map((a) => {
+        const link = waLink(a.phone || findClient(clients, a)?.phone, fillReminder(template || REMINDER_DEFAULT, a));
+        return (
+          <div key={a.id} className="bb-list-row">
+            <span className="t">{a.time}</span>
+            <button className="n" onClick={() => onOpenClient(a)}><b>{a.clientName}</b><span>{!link ? "אין מספר טלפון" : a.remindedAt ? "ההודעה נפתחה בוואטסאפ" : "עוד לא קיבל"}</span></button>
+            {link
+              ? <a className={`bb-btn bb-btn-sm ${a.remindedAt ? "bb-btn-ghost" : "bb-wa"}`} style={{ textDecoration: "none" }} href={link} target="_blank" rel="noreferrer" onClick={() => writeAppt({ ...a, remindedAt: Date.now() })}>{a.remindedAt ? "שוב" : "וואטסאפ"}</a>
+              : <button className="bb-btn bb-btn-ghost bb-btn-sm" onClick={() => onOpenClient(a)}>הוספת טלפון</button>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- WHO SHOULD COME BACK — each client against his own rhythm ---------- */
+function overdueClients(clients, appointments) {
+  const today = fmtDateKey(new Date());
+  return clients.map((c) => {
+    const mine = appointments.filter((a) => a.status !== "cancelled" && (a.clientId === c.id || (!a.clientId && normName(a.clientName) === normName(c.name))));
+    if (mine.some((a) => a.date >= today)) return null;
+    const days = [...new Set(mine.map((a) => a.date))].sort();
+    if (days.length < 2) return null;
+    const gaps = days.slice(1).map((d, i) => dayDiff(days[i], d)).sort((a, b) => a - b);
+    const every = Math.max(5, gaps[Math.floor(gaps.length / 2)]);
+    const since = dayDiff(days[days.length - 1], today);
+    return since > Math.max(every * 1.25, every + 4) && since <= 270 ? { client: c, every, since, visits: days.length } : null;
+  }).filter(Boolean).sort((a, b) => b.visits - a.visits || b.since / b.every - a.since / a.every);
+}
+
+const spanText = (days) => {
+  if (days < 11) return `${days} ימים`;
+  if (days < 60) { const w = Math.round(days / 7); return w === 2 ? "שבועיים" : `${w} שבועות`; }
+  const m = Math.round(days / 30);
+  return m === 2 ? "חודשיים" : `${m} חודשים`;
+};
+
+// the first upcoming working day that still has room, with up to two times to offer
+function nextOpening(appointments) {
+  const now = new Date();
+  const today = fmtDateKey(now);
+  for (const d of nextNDays(22).filter((x) => WORK_DAYS.includes(x.getDay()))) {
+    const key = fmtDateKey(d);
+    const taken = appointments.filter((a) => a.date === key && a.status !== "cancelled").sort((a, b) => a.time.localeCompare(b.time));
+    const starts = dayTimeline(key, taken, key === today ? now.getHours() * 60 + now.getMinutes() : 0)
+      .filter((x) => x.free)
+      .flatMap(({ free: [from, to] }) => { const out = []; for (let m = from; m + SLOT_MINUTES <= to; m += SLOT_MINUTES) out.push(minutesToTime(m)); return out; });
+    if (starts.length) return { key, count: starts.length, times: starts.length > 1 ? [starts[0], starts[Math.floor(starts.length / 2)]] : starts };
+  }
+  return null;
+}
+
+function WinbackTab({ clients, setClients, appointments, onOpenClientCard }) {
+  const list = useMemo(() => overdueClients(clients, appointments), [clients, appointments]);
+  const opening = nextOpening(appointments);
+  if (!list.length) return <EmptyState icon={RotateCcw} title="כולם בקצב" subtitle="לקוח שיעבור לו הזמן הרגיל בין תספורות יופיע כאן" />;
+  const RECENT = 14 * 86400000;
+  const invited = (c) => c.invitedAt && Date.now() - c.invitedAt < RECENT;
+  const text = (c) => `היי ${firstName(c.name)}, מה קורה? ${opening ? `יש לי מקום ${dayWord(opening.key)} ב־${opening.times.join(" או ב־")}. לשמור לך?` : "עבר זמן מהתספורת האחרונה. לקבוע לך תור?"}`;
+  const sorted = [...list].sort((a, b) => (invited(a.client) ? 1 : 0) - (invited(b.client) ? 1 : 0));
+  return (
+    <div style={{ padding: "0 18px" }}>
+      <p style={{ margin: "0 0 12px", fontSize: 16, color: "var(--muted)" }}>
+        {opening ? `${dayWord(opening.key)} יש ${opening.count === 1 ? "מקום אחד פנוי" : `${opening.count} מקומות פנויים`}.` : ""} ההודעה שתיפתח:
+      </p>
+      <div className="bb-bubble">{text(sorted[0].client)}</div>
+      <div style={{ height: 8 }} />
+      {sorted.map(({ client: c, every, since }) => {
+        const link = waLink(c.phone, text(c));
+        return (
+          <div key={c.id} className="bb-list-row">
+            <button className="n" onClick={() => onOpenClientCard(c)}>
+              <b>{c.name}</b>
+              <span>{invited(c) ? `כתבת לו ${dayDiff(fmtDateKey(new Date(c.invitedAt)), fmtDateKey(new Date())) === 0 ? "היום" : `לפני ${spanText(dayDiff(fmtDateKey(new Date(c.invitedAt)), fmtDateKey(new Date())))}`}` : `בא כל ${spanText(every)}, עברו ${spanText(since)}`}</span>
+            </button>
+            {link
+              ? <a className={`bb-btn bb-btn-sm ${invited(c) ? "bb-btn-ghost" : "bb-wa"}`} style={{ textDecoration: "none" }} href={link} target="_blank" rel="noreferrer" onClick={() => setClients((cs) => cs.map((x) => (x.id === c.id ? { ...x, invitedAt: Date.now() } : x)))}>{invited(c) ? "שוב" : "וואטסאפ"}</a>
+              : <button className="bb-btn bb-btn-ghost bb-btn-sm" onClick={() => onOpenClientCard(c)}>הוספת טלפון</button>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- END OF DAY ---------- */
+function payAppt(a, amount, method, writeAppt, logActivity) {
+  const { startedAt, ...rest } = a;
+  if (method) {
+    writeAppt({ ...rest, status: "done", price: amount, paidAt: Date.now(), paymentMethod: method, servedAt: Date.now() });
+    logActivity(`תשלום אושר: ${a.clientName} · ₪${amount} · ${payLabel(method)} · ${a.date} ${a.time}`);
+  } else {
+    writeAppt({ ...rest, price: amount, servedAt: Date.now() });
+    logActivity(`${a.clientName} הסתפר וישלם אחר כך · ₪${amount}`);
+  }
+  vibrate(15);
+}
+
+function DayCloseTab({ appointments, clients, services, writeAppt, logActivity, pushToast, undoStash, onOpenClient }) {
+  const today = fmtDateKey(new Date());
+  const active = appointments.filter((a) => a.status !== "cancelled");
+  const days = [...new Set(active.filter((a) => a.date <= today).map((a) => a.date))].sort();
+  const [picked, setPicked] = useState(null);
+  const [paying, setPaying] = useState(null);
+  const key = picked || days[days.length - 1];
+  if (!key) return <EmptyState icon={CheckCheck} title="אין עדיין ימים לסכם" subtitle="אחרי יום העבודה הראשון הסיכום יופיע כאן" />;
+  const at = days.indexOf(key);
+  const list = active.filter((a) => a.date === key).sort((a, b) => a.time.localeCompare(b.time));
+  const done = list.filter((a) => a.status === "done");
+  const sumOf = (xs) => xs.reduce((n, a) => n + apptPrice(a, services), 0);
+  const total = sumOf(done);
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const open = list.filter((a) => isUnpaid(a) && (key < today || a.servedAt || apptEnd(a) <= nowMin));
+  const still = list.filter((a) => isUnpaid(a) && !open.includes(a));
+  const dow = new Date(`${key}T00:00:00`).getDay();
+  const prevKey = [...days].reverse().find((k) => k < key && new Date(`${k}T00:00:00`).getDay() === dow && active.some((a) => a.date === k && a.status === "done"));
+  const diff = prevKey ? total - sumOf(active.filter((a) => a.date === prevKey && a.status === "done")) : null;
+  const rows = [...PAY_METHODS, { id: null, label: "לא צוין" }]
+    .map((m) => ({ label: m.label, sum: sumOf(done.filter((a) => (m.id ? a.paymentMethod === m.id : !PAY_METHODS.some((x) => x.id === a.paymentMethod)))) }))
+    .filter((x) => x.sum > 0).sort((a, b) => b.sum - a.sum);
+  const nextKey = active.filter((a) => a.date > today).map((a) => a.date).sort()[0];
+  const nextList = active.filter((a) => a.date === nextKey).sort((a, b) => a.time.localeCompare(b.time));
+
+  function noShow(a) {
+    const { startedAt, ...rest } = a;
+    writeAppt({ ...rest, status: "cancelled", noShow: true });
+    logActivity(`${a.clientName} לא הגיע לתור · ${a.date} ${a.time}`);
+    const id = pushToast(`${a.clientName} סומן שלא הגיע`, { type: "danger", undoable: true });
+    if (undoStash) undoStash.current[id] = () => writeAppt(a);
+  }
+
+  return (
+    <div style={{ padding: "0 18px" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <button className="bb-icon-btn" disabled={at <= 0} style={{ opacity: at <= 0 ? 0.3 : 1, minWidth: 44, minHeight: 44 }} onClick={() => setPicked(days[at - 1])} aria-label="יום קודם"><ChevronRight size={24} /></button>
+        <h2 className="bb-serif" style={{ fontSize: 32, margin: 0 }}>{key === today ? "היום" : DOW_FULL_HE[dow]} {shortDate(key)}</h2>
+        <button className="bb-icon-btn" disabled={at >= days.length - 1} style={{ opacity: at >= days.length - 1 ? 0.3 : 1, minWidth: 44, minHeight: 44 }} onClick={() => setPicked(days[at + 1])} aria-label="יום הבא"><ChevronLeft size={24} /></button>
+      </div>
+      <div style={{ textAlign: "center", margin: "10px 0 18px" }}>
+        <div style={{ fontFamily: "var(--fd)", fontWeight: 700, fontSize: 84, lineHeight: 1 }}>₪{total.toLocaleString("he-IL")}</div>
+        <div style={{ color: "var(--muted)", fontSize: 16 }}>
+          {done.length === 1 ? "לקוח אחד שילם" : `${done.length} לקוחות שילמו`}
+          {diff !== null && diff !== 0 && key !== today ? `, ₪${Math.abs(diff).toLocaleString("he-IL")} ${diff > 0 ? "יותר" : "פחות"} מיום ${DOW_FULL_HE[dow]} הקודם` : ""}
+        </div>
+      </div>
+      {rows.map((m) => <div key={m.label} className="bb-meth"><span>{m.label}</span><i style={{ width: `${(m.sum / rows[0].sum) * 100}%` }} /><b>₪{m.sum.toLocaleString("he-IL")}</b></div>)}
+
+      {open.length > 0 && <SectionTitle title={open.length === 1 ? "תור אחד עוד פתוח" : `${open.length} תורים עוד פתוחים`} />}
+      {open.map((a) => (
+        <div key={a.id} className="bb-list-row">
+          <button className="n" onClick={() => onOpenClient(a)}><b>{a.clientName}</b><span>{a.time}, ₪{apptPrice(a, services)}</span></button>
+          {!a.servedAt && <button className="bb-btn bb-btn-ghost bb-btn-sm" onClick={() => noShow(a)}>לא הגיע</button>}
+          <button className="bb-btn bb-btn-primary bb-btn-sm" onClick={() => setPaying(a)}>שילם</button>
+        </div>
+      ))}
+      {done.length > 0 && open.length === 0 && still.length === 0 && <p style={{ margin: "18px 0 0", fontSize: 16, color: "var(--success)", fontWeight: 600 }}>היום סגור. אין תשלומים פתוחים.</p>}
+      {still.length > 0 && <p style={{ margin: "18px 0 0", color: "var(--muted)" }}>{still.length === 1 ? "נשאר עוד תור אחד היום" : `נשארו עוד ${still.length} תורים היום`}</p>}
+
+      {nextList.length > 0 && (
+        <>
+          <SectionTitle title="יום העבודה הבא" />
+          <p style={{ margin: 0, fontSize: 16 }}>{DOW_FULL_HE[new Date(`${nextKey}T00:00:00`).getDay()]} {shortDate(nextKey)}, מתחיל ב־{nextList[0].time} עם {nextList[0].clientName}{nextList.length > 1 ? (nextList.length === 2 ? ", ועוד תור אחד" : `, ועוד ${nextList.length - 1} תורים`) : ""}</p>
+        </>
+      )}
+      {paying && <PaySheet appt={paying} price={apptPrice(paying, services)} onPay={(amount, method) => { payAppt(paying, amount, method, writeAppt, logActivity); setPaying(null); }} onClose={() => setPaying(null)} />}
+    </div>
+  );
+}
+
+/* ---------- STANDING APPOINTMENT ---------- */
+const addDays = (key, n) => { const d = new Date(`${key}T12:00:00`); d.setDate(d.getDate() + n); return fmtDateKey(d); };
+
+function RecurringSheet({ client, name, appointments, services, onCreate, onClose }) {
+  const today = fmtDateKey(new Date());
+  const svc = services.find((x) => (x.name || "").trim() === "תספורת גבר") || services[0];
+  const mine = appointments
+    .filter((a) => a.status !== "cancelled" && (client ? a.clientId === client.id : normName(a.clientName) === normName(name)))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const base = mine[mine.length - 1] || null; // the furthest one: continue from it
+  const duration = Number(client?.defaultDuration) || DEFAULT_APPT_DURATION;
+  const [weeks, setWeeks] = useState(2);
+  const [count, setCount] = useState(4);
+  const [ownStart, setOwnStart] = useState("");
+  const [time, setTime] = useState(base?.time || (quickHours(defaultQuickDate().getDay()).open));
+  const [removed, setRemoved] = useState([]);
+
+  const autoStart = (() => {
+    if (!base) return fmtDateKey(defaultQuickDate());
+    let k = addDays(base.date, weeks * 7);
+    while (k <= today) k = addDays(k, 7);
+    return k;
+  })();
+  const start = ownStart || autoStart;
+
+  const free = (date, t) => {
+    const from = timeToMinutes(t);
+    return !appointments.some((a) => a.date === date && a.status !== "cancelled" && timeToMinutes(a.time) < from + duration && apptEnd(a) > from);
+  };
+  const rows = Array.from({ length: count }, (_, i) => {
+    const date = addDays(start, i * weeks * 7);
+    if (free(date, time)) return { date, time };
+    const h = quickHours(new Date(`${date}T00:00:00`).getDay());
+    const alt = genSlots(h.open, h.close).filter((t) => free(date, t)).sort((a, b) => Math.abs(timeToMinutes(a) - timeToMinutes(time)) - Math.abs(timeToMinutes(b) - timeToMinutes(time)))[0];
+    return { date, time: alt || null, moved: true };
+  });
+  const chosen = rows.filter((x) => x.time && !removed.includes(x.date));
+  const fmt = (k) => { const d = new Date(`${k}T00:00:00`); return `${DOW_FULL_HE[d.getDay()]}, ${d.getDate()} ב${MONTHS_HE_FULL[d.getMonth()]}`; };
+  const chip = (on) => `bb-qb-chip ${on ? "on" : ""}`;
+
+  return (
+    <div className="bb-modal-backdrop" onClick={onClose}>
+      <div className="bb-modal" role="dialog" aria-label={`תור קבוע ל${name}`} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
+          <div><h3 className="bb-serif" style={{ fontSize: 40 }}>תור קבוע</h3><div style={{ color: "var(--muted)", marginTop: 4 }}>{name}</div></div>
+          <button className="bb-icon-btn" onClick={onClose} aria-label="סגירה"><X size={22} /></button>
+        </div>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>כל כמה זמן?</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 12 }}>
+          {[[1, "שבוע"], [2, "שבועיים"], [3, "3 שבועות"], [4, "4 שבועות"]].map(([w, label]) => <button key={w} className={chip(weeks === w)} aria-pressed={weeks === w} style={{ minHeight: 44 }} onClick={() => { setWeeks(w); setRemoved([]); }}>{label}</button>)}
+        </div>
+        <div style={{ fontWeight: 700, marginBottom: 6 }}>כמה תורים?</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 12 }}>
+          {[4, 6, 8, 12].map((n) => <button key={n} className={chip(count === n)} aria-pressed={count === n} style={{ minHeight: 44 }} onClick={() => setCount(n)}>{n}</button>)}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <div className="bb-field"><label htmlFor="bb-rs">מתחיל ב־</label><input id="bb-rs" type="date" min={today} value={start} onChange={(e) => { setOwnStart(e.target.value > today ? e.target.value : ""); setRemoved([]); }} /></div>
+          <div className="bb-field"><label>שעה</label><Time24Input value={time} onChange={setTime} /></div>
+        </div>
+        {rows.map((x) => {
+          const off = !x.time || removed.includes(x.date);
+          return (
+            <div key={x.date} className="bb-list-row" style={{ padding: "8px 0", opacity: off ? 0.55 : 1 }}>
+              <div style={{ flex: 1 }}>
+                <b style={{ fontSize: 16.5 }}>{fmt(x.date)}</b>
+                <div style={{ fontSize: 14.5, color: x.moved ? "var(--warning)" : "var(--muted)" }}>{!x.time ? "היום הזה מלא, התור לא ייקבע" : x.moved ? `${time} תפוס, במקום זה ${x.time}` : x.time}</div>
+              </div>
+              {x.time && <button className="bb-textlink" onClick={() => setRemoved((r) => (off ? r.filter((d) => d !== x.date) : [...r, x.date]))}>{off ? "החזרה" : "בלי זה"}</button>}
+            </div>
+          );
+        })}
+        <button className="bb-btn bb-btn-primary" style={{ width: "100%", marginTop: 14 }} disabled={!chosen.length}
+          onClick={() => onCreate(chosen.map(({ date, time: t }) => ({ date, time: t })), { clientName: name, phone: client?.phone || "", clientId: client?.id || null, serviceId: svc?.id || "", serviceName: svc?.name || "", duration, price: Number(svc?.price) || 0, status: "confirmed" })}>
+          {chosen.length === 1 ? "קביעת תור אחד" : `קביעת ${chosen.length} תורים`}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -2669,7 +3268,7 @@ function PaySheet({ appt, price, onPay, onClose }) {
 }
 
 /* ---------- CLIENT CARD — opens from any name ---------- */
-function ClientSheet({ name, client, appt, appointments, services, onSaveClient, onBook, onEditAppt, onDeleteAppt, onClose }) {
+function ClientSheet({ name, client, appt, appointments, services, onSaveClient, onBook, onRecurring, onEditAppt, onDeleteAppt, onClose }) {
   const [note, setNote] = useState(client?.note || "");
   const [phone, setPhone] = useState("");
   const [addingPhone, setAddingPhone] = useState(false);
@@ -2739,6 +3338,7 @@ function ClientSheet({ name, client, appt, appointments, services, onSaveClient,
             : <button className="bb-btn bb-btn-ghost" onClick={() => setAddingPhone(true)}>הוספת טלפון</button>)}
           <button className="bb-btn bb-btn-primary" onClick={() => onBook(client || { name })}>תור חדש</button>
         </div>
+        <button className="bb-btn bb-btn-ghost" style={{ width: "100%", marginTop: 8 }} onClick={() => onRecurring(client)}>תור קבוע</button>
         {appt && (
           <div style={{ display: "flex", justifyContent: "center", gap: 20, marginTop: 8 }}>
             <button className="bb-textlink" onClick={() => onEditAppt(appt)}>עריכת התור מ־{dm(appt.date)}</button>
@@ -5090,6 +5690,18 @@ function ActivityTab({ activityLog }) {
 }
 
 /* ---------- SETTINGS ---------- */
+function LookThumb({ look }) {
+  const row = (y, h, fill, x = 8, w = 124, rx = 3) => <rect key={`${x}${y}`} x={x} y={y} width={w} height={h} rx={rx} fill={fill} />;
+  return (
+    <svg viewBox="0 0 140 96" aria-hidden="true">
+      {look === "tickets" && <><rect width="140" height="96" fill="#F5B916" />{row(8, 34, "#fff")}{row(8, 34, "#C92C17", 100, 32)}{[48, 72].map((y) => <g key={y}>{row(y, 19, "#fff")}<path d={`M100 ${y + 2}v15`} stroke="#CDBD93" strokeWidth="1.5" strokeDasharray="3 2" /><rect x="106" y={y + 6} width="20" height="7" fill="#1B1407" /></g>)}</>}
+      {look === "mirror" && <><rect width="140" height="96" fill="#4A0F22" /><circle cx="70" cy="48" r="42" fill="#5D172D" /><circle cx="70" cy="48" r="29" fill="#74233C" />{Array.from({ length: 16 }, (_, i) => { const a = (i * 22.5 - 90) * Math.PI / 180; return <circle key={i} cx={70 + 35.5 * Math.cos(a)} cy={48 + 35.5 * Math.sin(a)} r="3.6" fill={i > 8 ? "#FFE3A1" : "#8A4058"} />; })}</>}
+      {look === "blocks" && <><rect width="140" height="96" fill="#fff" />{row(12, 10, "#D6DAEE", 0, 140, 0)}{row(22, 32, "#FF5C39", 0, 140, 0)}{row(54, 16, "#2A3FE5", 0, 140, 0)}{row(70, 16, "#1B2BB4", 0, 140, 0)}{row(86, 10, "#10163A", 0, 140, 0)}</>}
+      {look === "notebook" && <><rect width="140" height="96" fill="#FCFCF7" />{row(0, 18, "#1F5B4A", 0, 140, 0)}{[34, 50, 66, 82].map((y) => <path key={y} d={`M0 ${y}H140`} stroke="#B9CDE8" />)}<path d="M104 18V96" stroke="#E58A8A" strokeWidth="1.5" />{row(39, 9, "#FFE45C", 50, 48, 0)}{[28, 44, 60, 76].map((y) => <path key={`w${y}`} d={`M96 ${y}q-6 -5 -11 0t-11 0t-11 0`} fill="none" stroke="#1C2F6B" strokeWidth="1.8" />)}</>}
+    </svg>
+  );
+}
+
 function SettingsTab({ financeOpen, onUnlockFinance, adminEmail, setAdminEmail, themeId, setThemeId, logo, setLogo, pushToast, logActivity }) {
   const [copied, setCopied] = useState(false);
   const bookingLink = window.location.origin;
@@ -5191,9 +5803,17 @@ function SettingsTab({ financeOpen, onUnlockFinance, adminEmail, setAdminEmail, 
 
       <SectionTitle title="עיצוב" />
       <div className="bb-card">
-        <div style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 12 }}>בחרו פלטת צבעים לעיצוב האפליקציה</div>
+        <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>עיצובים מיוחדים</div>
+        <div className="bb-looks">
+          {Object.entries(THEMES).filter(([, t]) => t.look).map(([id, t]) => (
+            <button key={id} className={themeId === id ? "on" : ""} aria-pressed={themeId === id} onClick={() => { setThemeId(id); logActivity(`ערכת העיצוב שונתה ל"${t.label}"`); }}>
+              <LookThumb look={t.look} /><span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+        <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>העיצוב הרגיל, בצבעים שונים</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
-          {Object.entries(THEMES).map(([id, t]) => (
+          {Object.entries(THEMES).filter(([, t]) => !t.look).map(([id, t]) => (
             <button
               key={id}
               onClick={() => { setThemeId(id); logActivity(`ערכת העיצוב שונתה ל"${t.label}"`); }}
