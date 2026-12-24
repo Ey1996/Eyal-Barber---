@@ -7,7 +7,7 @@ import {
   CircleDollarSign, CalendarClock, History, StickyNote, Lock,
   Wallet, Receipt, TrendingDown, Crown, BookOpen,
   Search, Download, CalendarDays, Timer, Image as ImageIcon, List,
-  CheckCheck, Zap, ScanFace, Banknote, Undo2
+  CheckCheck, Zap, ScanFace, Banknote, Undo2, Maximize2
 } from "lucide-react";
 
 import { usePersistentList, useSetting } from "../lib/usePersistentState";
@@ -460,6 +460,55 @@ const CSS = `
 .look-notebook .bb-now.note .name { display: inline; background: linear-gradient(#0000 30%, #FFE45C 30% 88%, #0000 88%); padding: 0 6px; }
 .look-notebook .bb-now.note p { font-family: var(--fd); font-size: 25px; line-height: 1.15; color: var(--muted); }
 .look-notebook .bb-now.note .bb-btn { font-family: var(--fd); font-size: 28px; }
+
+/* ---------- day tabs, floating bar, big mode, glance, letter rail ---------- */
+.bb-daytabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); }
+.bb-daytabs button { flex: 1; min-width: 0; min-height: 48px; padding: 0 2px; background: none; border: 0; border-bottom: 4px solid transparent; color: var(--muted); font-family: var(--fb); font-size: 15.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.bb-daytabs button.on { color: var(--gold-bright); border-bottom-color: var(--gold); }
+.bb-floatbar { position: fixed; top: 0; left: 0; right: 0; z-index: 44; background: var(--head); color: var(--head-ink); padding-top: env(safe-area-inset-top); box-shadow: 0 4px 14px rgba(0,0,0,.22); transform: translateY(-110%); visibility: hidden; transition: transform .18s ease-out, visibility .18s; }
+.bb-floatbar.on { transform: none; visibility: visible; }
+.bb-floatbar .line { display: flex; align-items: center; gap: 12px; padding: 9px 16px; min-height: 62px; }
+.bb-floatbar .nm { flex: 1; min-width: 0; font-family: var(--fd); font-weight: 700; font-size: 31px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb-floatbar .lf { font-family: var(--fd); font-weight: 700; font-size: 31px; line-height: 1; white-space: nowrap; }
+.bb-floatbar .bb-btn { min-height: 46px; width: auto; padding: 0 16px; }
+.look-blocks .bb-floatbar .bb-btn { background: #FF5C39; color: #250800; }
+
+.bb-big { position: fixed; inset: 0; z-index: 80; background: var(--head); color: var(--head-ink); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: calc(18px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom)); overflow: hidden; }
+.bb-big .close { position: absolute; left: 10px; top: calc(12px + env(safe-area-inset-top)); color: inherit; min-width: 52px; min-height: 52px; z-index: 1; }
+.bb-big .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 3vmin; }
+.bb-big .who { font-family: var(--fd); font-weight: 700; font-size: min(27vw, 17vh); line-height: .92; overflow-wrap: anywhere; padding-inline-end: 34px; }
+.bb-big .num { font-family: var(--fd); font-weight: 700; font-size: min(62vw, 34vh); line-height: .84; font-variant-numeric: tabular-nums; }
+.bb-big .unit { font-size: min(8.4vw, 5vh); font-weight: 700; margin-top: 1.5vh; }
+.bb-big .bb-pole { height: 24px; border-radius: 12px; }
+.bb-big .bb-pole i { border-radius: 12px; }
+.bb-big .next { font-size: min(7vw, 4.4vh); font-weight: 600; line-height: 1.25; }
+.bb-big .bb-btn { min-height: min(96px, 18vh); font-size: 30px; border-radius: 20px; width: 100%; }
+.bb-big.over .num, .bb-big.over .unit { animation: bb-over 1.6s ease-in-out infinite; }
+@keyframes bb-over { 50% { opacity: .45; } }
+@media (orientation: landscape) { .bb-big .body { display: grid; grid-template-columns: 1fr auto; column-gap: 5vw; row-gap: 1vh; align-content: center; align-items: center; padding-left: 60px; } .bb-big .who { font-size: min(13vw, 28vh); padding: 0; } .bb-big .num { font-size: 40vh; } .bb-big .unit { font-size: 6.5vh; } .bb-big .bb-pole { height: 16px; } .bb-big .next { font-size: 7vh; grid-column: 1 / -1; } .bb-big .bb-btn { min-height: 17vh; } }
+.look-blocks .bb-big { background: #FF5C39; color: #250800; }
+.look-blocks .bb-big .bb-btn { background: #250800; color: #fff; }
+
+.bb-glance { padding: 12px 0 14px; border-bottom: 1px solid var(--border); }
+.bb-glance .top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 9px; }
+.bb-glance h3 { margin: 0; font-size: 31px; }
+.bb-glance .top b { font-size: 16px; }
+.bb-glance .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
+.bb-glance .cells button { min-height: 44px; min-width: 0; padding: 0 2px; border-radius: 8px; border: 1.5px solid var(--border-light); background: var(--bg-elevated); color: var(--cream); font-family: var(--fb); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-glance .cells button.taken { background: var(--glance, var(--gold)); border-color: var(--glance, var(--gold)); color: var(--glance-ink, var(--on-gold)); font-size: 13px; }
+.bb-glance .cells button:disabled { opacity: .35; cursor: default; }
+
+.bb-rail { position: fixed; left: 2px; top: calc(96px + env(safe-area-inset-top)); bottom: calc(90px + env(safe-area-inset-bottom)); width: 32px; z-index: 30; display: flex; flex-direction: column; background: var(--bg-hover); border-radius: 16px; padding: 6px 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.bb-rail span { flex: 1; min-height: 0; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; line-height: 1; color: var(--cream); }
+.bb-rail span.none { opacity: .32; }
+.bb-rail span.on { color: var(--gold-bright); }
+.bb-rail-bubble { position: fixed; left: 46px; width: 84px; height: 84px; z-index: 31; border-radius: 50% 50% 50% 10px; background: var(--gold); color: var(--on-gold); display: grid; place-items: center; font-family: var(--fd); font-weight: 700; font-size: 58px; line-height: 1; pointer-events: none; }
+.bb-letter { padding: 14px 16px 4px; font-family: var(--fd); font-weight: 700; font-size: 34px; line-height: 1; color: var(--gold-bright); scroll-margin-top: calc(8px + env(safe-area-inset-top)); }
+
+.bb-say { background: var(--head); color: var(--head-ink); border: 1px solid var(--border-light); border-radius: 14px; padding: 12px 16px; }
+.bb-say b { display: block; font-family: var(--fd); font-size: 34px; line-height: 1.05; }
+.bb-say span { display: block; font-size: 14.5px; color: var(--head-muted); margin-top: 3px; }
+.bb-view-toggle button { white-space: nowrap; }
 
 .bb-looks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
 .bb-looks button { padding: 0; border: 2px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg-elevated); color: var(--cream); font-family: var(--fb); font-weight: 700; font-size: 15px; cursor: pointer; }
@@ -916,7 +965,7 @@ const THEMES = {
       "--danger": "#B3261E", "--danger-wash": "rgba(179, 38, 30, 0.08)",
       "--warning": "#9A5B00", "--warning-wash": "rgba(154, 91, 0, 0.1)",
       "--on-gold": "#FFFFFF", "--topbar-bg": "rgba(255, 255, 255, 0.94)",
-      "--accent-2": "#17284A", "--on-accent-2": "#FFFFFF", "--done": "#2B4A86", "--done-wash": "rgba(43, 74, 134, 0.12)",
+      "--accent-2": "#17284A", "--on-accent-2": "#FFFFFF", "--done": "#2B4A86", "--glance": "#17284A", "--glance-ink": "#FFFFFF", "--done-wash": "rgba(43, 74, 134, 0.12)",
       "--head": "#17284A", "--head-ink": "#FFFFFF", "--head-muted": "#B9C4D9",
       "--p1": "#C4232B", "--p2": "#FFFFFF", "--p3": "#4F74B8",
       "--series-1": "#2a78d6", "--series-2": "#eb6834", "--series-3": "#1baf7a",
@@ -2495,7 +2544,7 @@ function AdminView(props) {
           </div>
           <div style={{ padding: "16px 0 0" }}>
             {tab === "finance" && (financeOpen ? <FinanceTab {...props} /> : <FinanceLock onUnlock={() => setFinanceOpen(true)} />)}
-            {tab === "appointments" && <AppointmentsTab {...props} onBook={setBooking} />}
+            {tab === "appointments" && <AppointmentsTab {...props} onBook={setBooking} onOpenClient={openClient} />}
             {tab === "unpaid" && <UnpaidTab {...props} onOpenClient={openClient} />}
             {tab === "reminders" && <RemindersTab appointments={appointments} clients={clients} writeAppt={writeAppt} onOpenClient={openClient} />}
             {tab === "year" && <YearTab appointments={appointments} businessName={businessName} />}
@@ -2704,6 +2753,129 @@ function dayTimeline(dateKey, appts, fromMinute) {
 }
 
 /* ---------- TODAY — who is in the chair, who is next, and one tap to finish and get paid ---------- */
+/* the next working days, plus any other day that already has appointments */
+function upcomingDays(appointments, howMany, span = 16) {
+  const booked = new Set(appointments.filter((a) => a.status !== "cancelled").map((a) => a.date));
+  return nextNDays(span).filter((d) => WORK_DAYS.includes(d.getDay()) || booked.has(fmtDateKey(d))).map(fmtDateKey).slice(0, howMany);
+}
+
+function DayTabs({ days, value, onPick }) {
+  const today = fmtDateKey(new Date());
+  return (
+    <div className="bb-daytabs" role="tablist" aria-label="ימים">
+      {days.map((k) => {
+        const d = new Date(`${k}T00:00:00`);
+        return (
+          <button key={k} role="tab" aria-selected={k === value} className={k === value ? "on" : ""} onClick={() => onPick(k)}>
+            {k === today ? "היום" : `${DOW_FULL_HE[d.getDay()]} ${d.getDate()}`}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- BIG MODE — the phone on the shelf, readable from the chair ---------- */
+function BigMode({ current, next, left, elapsed, length, onFinish, onSeat, onClose }) {
+  // keep the screen on while this is open (ignored where the phone doesn't support it)
+  useEffect(() => {
+    let lock = null, alive = true;
+    const ask = () => {
+      if (document.visibilityState !== "visible" || !navigator.wakeLock) return;
+      navigator.wakeLock.request("screen").then((l) => { if (alive) lock = l; else l.release(); }).catch(() => {});
+    };
+    ask();
+    document.addEventListener("visibilitychange", ask);
+    return () => { alive = false; document.removeEventListener("visibilitychange", ask); if (lock) lock.release().catch(() => {}); };
+  }, []);
+  const first = (a) => firstName(a.clientName) || "לקוח";
+  return (
+    <div className={`bb-big ${current && left <= 0 ? "over" : ""}`} role="dialog" aria-label="מצב ענק">
+      <button className="bb-icon-btn close" onClick={onClose} aria-label="יציאה ממצב ענק"><X size={30} /></button>
+      <div className="body">
+        <div className="who">{current ? current.clientName : next ? "הכיסא פנוי" : "אין עוד תורים היום"}</div>
+        {current && (
+          <div>
+            <div className="num">{Math.abs(left)}</div>
+            <div className="unit">{left < 0 ? "דקות חריגה" : left === 1 ? "דקה נשארה" : "דקות נשארו"}</div>
+            <div className="bb-pole"><i style={{ width: `${Math.max(4, Math.min(100, (elapsed / length) * 100))}%` }} /></div>
+          </div>
+        )}
+        {next && <div className="next">{current ? "אחריו" : "הבא"}: {next.clientName}, {next.time}</div>}
+      </div>
+      {current
+        ? <button className="bb-btn bb-btn-primary" onClick={onFinish}>סיימתי</button>
+        : next ? <button className="bb-btn bb-btn-primary" onClick={onSeat}>{first(next)} התיישב</button> : null}
+    </div>
+  );
+}
+
+/* ---------- TWO WEEKS AT A GLANCE ---------- */
+function GlanceView({ appointments, onBook, onOpenClient }) {
+  const now = new Date();
+  const today = fmtDateKey(now);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  return (
+    <div>
+      {upcomingDays(appointments, 8).map((key) => {
+        const d = new Date(`${key}T00:00:00`);
+        const list = appointments.filter((a) => a.date === key && a.status !== "cancelled");
+        const h = quickHours(d.getDay());
+        const slots = genSlots(h.open, h.close).map((t) => {
+          const from = timeToMinutes(t);
+          return { t, appt: list.find((a) => timeToMinutes(a.time) < from + SLOT_MINUTES && apptEnd(a) > from), past: key === today && from + SLOT_MINUTES <= nowMin };
+        });
+        const free = slots.filter((x) => !x.appt && !x.past).length;
+        const outside = list.filter((a) => !slots.some((x) => x.appt === a));
+        return (
+          <div key={key} className="bb-glance">
+            <div className="top">
+              <h3 className="bb-serif">{key === today ? "היום" : DOW_FULL_HE[d.getDay()]} {shortDate(key)}</h3>
+              <b style={{ color: free === 0 ? "var(--danger)" : free <= 3 ? "var(--warning)" : "var(--success)" }}>{free === 0 ? (key === today && slots.every((x) => x.past) ? "נגמר" : "מלא") : free === 1 ? "מקום אחד" : `${free} פנויים`}</b>
+            </div>
+            <div className="cells">
+              {slots.map(({ t, appt, past }) => appt
+                ? <button key={t} className="taken" onClick={() => onOpenClient(appt)} aria-label={`${t}, ${appt.clientName}`}>{firstName(appt.clientName)}</button>
+                : <button key={t} disabled={past} onClick={() => onBook({ date: key, time: t })} aria-label={`${t} פנוי, קביעת תור`}>{t}</button>)}
+            </div>
+            {outside.length > 0 && <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 6 }}>מחוץ לשעות: {outside.map((a) => `${firstName(a.clientName)} ${a.time}`).join(", ")}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- LETTER RAIL — slide a thumb over it to jump through the clients ---------- */
+const HE_LETTERS = "אבגדהוזחטיכלמנסעפצקרשת".split("");
+const letterOf = (name) => { const ch = (name || "").trim()[0] || ""; return HE_LETTERS.includes(ch) ? ch : "#"; };
+
+function LetterRail({ letters, target }) {
+  const [active, setActive] = useState(null);
+  const ref = useRef(null);
+  const all = letters.includes("#") ? [...HE_LETTERS, "#"] : HE_LETTERS;
+  function go(e) {
+    const box = ref.current.getBoundingClientRect();
+    const i = Math.max(0, Math.min(all.length - 1, Math.floor(((e.clientY - box.top) / box.height) * all.length)));
+    // a letter nobody has jumps to the next one that exists
+    const hit = all.slice(i).find((l) => letters.includes(l)) || [...all].reverse().find((l) => letters.includes(l));
+    if (!hit) return;
+    if (hit !== active?.letter) { vibrate(5); document.getElementById(target(hit))?.scrollIntoView({ block: "start" }); }
+    setActive({ letter: hit, y: e.clientY });
+  }
+  return (
+    <>
+      <div ref={ref} className="bb-rail" aria-hidden="true"
+        onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} go(e); }}
+        onPointerMove={(e) => { if (active) go(e); }}
+        onPointerUp={() => setActive(null)} onPointerCancel={() => setActive(null)}>
+        {all.map((l) => <span key={l} className={active?.letter === l ? "on" : letters.includes(l) ? "" : "none"}>{l}</span>)}
+      </div>
+      {active && <div className="bb-rail-bubble" style={{ top: active.y - 42 }}>{active.letter}</div>}
+    </>
+  );
+}
+
 function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMoney, onShowMoney, onOpenBackup, appointments, clients, services, setAppointments, setAdminNotifications, logActivity, pushToast }) {
   const [paying, setPaying] = useState(null); // appointment being finished
   const [, setTick] = useState(0);
@@ -2741,11 +2913,35 @@ function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMo
   const next = open.find((a) => a !== current && apptEnd(a) > nowMin);
 
   // no work today: show the next day that has appointments
-  const nextDay = today.length ? null : active.find((a) => a.date > todayKey)?.date || null;
-  const shownKey = nextDay || todayKey;
+  const autoKey = today.length ? todayKey : active.find((a) => a.date > todayKey)?.date || todayKey;
+  const [pickedDay, setPickedDay] = useState(null);
+  const shownKey = pickedDay && pickedDay >= todayKey ? pickedDay : autoKey;
+  const isToday = shownKey === todayKey;
+  const tabDays = [...new Set([...(today.length ? [todayKey] : []), ...upcomingDays(appointments, 4), shownKey])].sort().slice(0, 5);
   const shown = active.filter((a) => a.date === shownKey);
-  const items = shown.length ? dayTimeline(shownKey, shown, nextDay ? 0 : nowMin) : [];
-  const shownDate = new Date(`${shownKey}T00:00:00`);
+  const items = shown.length || !isToday ? dayTimeline(shownKey, shown, isToday ? nowMin : 0) : [];
+
+  // the panel on top scrolled away -> a thin bar takes its place
+  const panelRef = useRef(null);
+  const [scrolledPast, setScrolledPast] = useState(false);
+  useEffect(() => {
+    if (!panelRef.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setScrolledPast(!e.isIntersecting && e.boundingClientRect.bottom < 80), { rootMargin: "-60px 0px 0px 0px" });
+    io.observe(panelRef.current);
+    return () => io.disconnect();
+  }, []);
+  const [big, setBig] = useState(false);
+  const touch = useRef(null);
+  function swipe(e) {
+    if (!touch.current) return;
+    const dx = e.changedTouches[0].clientX - touch.current.x;
+    const dy = e.changedTouches[0].clientY - touch.current.y;
+    touch.current = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    const to = tabDays[tabDays.indexOf(shownKey) + (dx < 0 ? 1 : -1)]; // same direction as the day view
+    if (to) { setPickedDay(to); vibrate(6); }
+  }
+  const seat = (a) => { writeAppt({ ...a, startedAt: Date.now() }); vibrate(12); };
 
   const noteOf = (a) => (clients.find((c) => c.id === a.clientId)?.note || "").trim();
   const first = (a) => (a.clientName || "לקוח").trim().split(/\s+/)[0];
@@ -2764,7 +2960,7 @@ function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMo
   const action = current
     ? <button className="bb-btn bb-btn-primary" onClick={() => setPaying(current)}>סיימתי עם {first(current)}</button>
     : next
-      ? <button className="bb-btn bb-btn-primary" onClick={() => { writeAppt({ ...next, startedAt: Date.now() }); vibrate(12); }}>{first(next)} התיישב</button>
+      ? <button className="bb-btn bb-btn-primary" onClick={() => seat(next)}>{first(next)} התיישב</button>
       : null;
   const nameTag = current ? <button className="name" onClick={() => onOpenClient(current)}>{title}</button> : <div className="name">{title}</div>;
   const unit = left < 0 ? "דק׳ חריגה" : left === 1 ? "דקה נשארה" : "דקות נשארו";
@@ -2832,13 +3028,29 @@ function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMo
           <span className="sub">
             {now.getDate()} ב{MONTHS_HE_FULL[now.getMonth()]}{today.length ? `, ${today.length === 1 ? "תור אחד" : `${today.length} תורים`}` : ""}
           </span>
+          <button className="bb-icon-btn" onClick={() => setBig(true)} aria-label="מצב ענק"><Maximize2 size={21} /></button>
           {bell}
         </div>
-        {panelInHead && panel}
+        {panelInHead && <div ref={panelRef}>{panel}</div>}
+      </div>
+      <div className={`bb-floatbar ${scrolledPast ? "on" : ""}`} aria-hidden={!scrolledPast}>
+        {(current || next) && (
+          <div className="line">
+            <span className="nm">{current ? current.clientName : `${next.time} ${next.clientName}`}</span>
+            {current && <span className="lf">{left < 0 ? `${-left}+` : left} דק׳</span>}
+            {current
+              ? <button className="bb-btn bb-btn-primary" onClick={() => setPaying(current)}>סיימתי</button>
+              : <button className="bb-btn bb-btn-primary" onClick={() => seat(next)}>התיישב</button>}
+          </div>
+        )}
+        <DayTabs days={tabDays} value={shownKey} onPick={setPickedDay} />
       </div>
       <div className="bb-paper">
-      {!panelInHead && panel}
-      <div className="bb-day" style={{ paddingTop: 10 }}>
+      {!panelInHead && <div ref={panelRef}>{panel}</div>}
+      <DayTabs days={tabDays} value={shownKey} onPick={setPickedDay} />
+      <div className="bb-day" style={{ paddingTop: 10, minHeight: "50vh" }}
+        onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        onTouchEnd={swipe}>
         {!dbOk && <div className="bb-card" style={{ margin: "8px 0", color: "var(--danger)", background: "var(--danger-wash)" }}>אין חיבור לשרת כרגע. שינויים עלולים לא להישמר.</div>}
 
         {pendingRequests.length > 0 && (
@@ -2865,7 +3077,6 @@ function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMo
 
         {toRemind > 0 && <button className="bb-prompt" onClick={() => onGo("reminders")}><span>{toRemind === 1 ? "לקוח אחד מחר עוד לא קיבל תזכורת" : `${toRemind} לקוחות מחר עוד לא קיבלו תזכורת`}</span><b>לתזכורות</b></button>}
         {today.length > 0 && !current && !next && <button className="bb-prompt" onClick={() => onGo("dayclose")}><span>היום נגמר</span><b>סגירת יום</b></button>}
-        {nextDay && <h2 className="bb-serif" style={{ fontSize: 32, margin: "14px 0 4px" }}>{DOW_FULL_HE[shownDate.getDay()]} {shownDate.getDate()}/{shownDate.getMonth() + 1}</h2>}
         {items.map((it, idx) => {
           if (it.free) {
             const [from, to] = it.free;
@@ -2890,13 +3101,13 @@ function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMo
                 look === "tickets" ? <span className="tag paid">שולם</span> : <span className="tag">₪{apptPrice(a, services)}{a.paymentMethod ? ` ${payLabel(a.paymentMethod)}` : ""}</span>
               ) : owes ? (
                 <button className="bb-textlink" style={{ color: "var(--warning)" }} onClick={() => setPaying(a)}>עוד לא שילם</button>
-              ) : a.status === "confirmed" && !nextDay ? (
+              ) : a.status === "confirmed" && isToday ? (
                 <button className="bb-round" onClick={() => setPaying(a)} aria-label={`סיום התור של ${a.clientName}`}><Check size={22} /></button>
               ) : null}
             </div>
           );
         })}
-        {!shown.length && <EmptyState icon={CalendarClock} title="אין תורים קרובים" subtitle="לחיצה על הפלוס למטה תקבע תור חדש" />}
+        {!shown.length && isToday && <EmptyState icon={CalendarClock} title="אין תורים היום" subtitle="לחיצה על הפלוס למטה תקבע תור חדש" />}
 
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 16px", marginTop: 14 }}>
           {today.length > 0 && (
@@ -2909,6 +3120,7 @@ function TodayTab({ themeId, onGo, bell, writeAppt, onBook, onOpenClient, showMo
       </div>
 
       </div>
+      {big && <BigMode current={current} next={next} left={left} elapsed={elapsed} length={length} onFinish={() => setPaying(current)} onSeat={() => seat(next)} onClose={() => setBig(false)} />}
       {paying && <PaySheet appt={paying} price={apptPrice(paying, services)} onPay={(amount, method) => finish(paying, amount, method)} onClose={() => setPaying(null)} />}
     </>
   );
@@ -4281,7 +4493,7 @@ function AppointmentRow({ appt, compact, onStatusChange, onEdit, onDelete }) {
   );
 }
 
-function AppointmentsTab({ onBook, appointments, setAppointments, services, clients, setClients, weeklyHours, logActivity, pushToast, undoStash }) {
+function AppointmentsTab({ onBook, onOpenClient, appointments, setAppointments, services, clients, setClients, weeklyHours, logActivity, pushToast, undoStash }) {
   const [filter, setFilter] = useState("all");
   const [viewMode, setViewMode] = useState("week"); // 'week' (visual calendar) | 'list'
   const [weekOffset, setWeekOffset] = useState(0);
@@ -4342,10 +4554,15 @@ function AppointmentsTab({ onBook, appointments, setAppointments, services, clie
           <button className={viewMode === "list" ? "active" : ""} onClick={() => setViewMode("list")}>
             <List size={13} style={{ display: "inline", verticalAlign: "-2px", marginLeft: 4 }} />רשימה
           </button>
+          <button className={viewMode === "glance" ? "active" : ""} onClick={() => setViewMode("glance")}>
+            <Search size={13} style={{ display: "inline", verticalAlign: "-2px", marginLeft: 4 }} />איפה פנוי
+          </button>
         </div>
       </div>
 
-      {viewMode === "day" ? (
+      {viewMode === "glance" ? (
+        <GlanceView appointments={appointments} onBook={onBook} onOpenClient={onOpenClient} />
+      ) : viewMode === "day" ? (
         <DayView
           appointments={appointments}
           weeklyHours={weeklyHours}
@@ -4961,6 +5178,89 @@ function defaultQuickDate() {
   return d;
 }
 
+/* ---------- BOOKING IN ONE SENTENCE — "דני שישי 12", "תור ליוסי מחר בחמש וחצי" ---------- */
+const DAY_WORDS = { "ראשון": 0, "שני": 1, "שלישי": 2, "רביעי": 3, "חמישי": 4, "שישי": 5, "שבת": 6, "א'": 0, "ב'": 1, "ג'": 2, "ד'": 3, "ה'": 4, "ו'": 5 };
+const HOUR_WORDS = { "אחת": 1, "שתיים": 2, "שתים": 2, "שלוש": 3, "ארבע": 4, "חמש": 5, "שש": 6, "שבע": 7, "שמונה": 8, "תשע": 9, "עשר": 10 };
+const MINUTE_WORDS = { "וחצי": 30, "ורבע": 15, "ועשרה": 10, "ועשרים": 20, "וארבעים": 40, "וחמישים": 50 };
+
+// returns { name, date, minutes } with nulls for whatever the text doesn't say
+function parseBooking(text, now) {
+  const words = text.replace(/[׳`’]/g, "'").replace(/[,?!]/g, " ").replace(/־|–/g, "-").trim().split(/\s+/).filter(Boolean);
+  const used = new Set();
+  const bare = (w) => w.replace(/^[בל]-?(?=.)/, ""); // "בשישי", "ל-12"
+  const day0 = new Date(now); day0.setHours(12, 0, 0, 0);
+  const plus = (n) => { const d = new Date(day0); d.setDate(d.getDate() + n); return d; };
+  let date = null, weekday = false, hour = null, mins = 0, period = "";
+
+  // dates: 25/12, 25/12/26
+  words.forEach((w, i) => {
+    const m = bare(w).match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);
+    if (date || !m || +m[1] < 1 || +m[1] > 31 || +m[2] < 1 || +m[2] > 12) return;
+    const y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : now.getFullYear();
+    let d = new Date(y, +m[2] - 1, +m[1], 12);
+    if (!m[3] && d < plus(-1)) d = new Date(y + 1, +m[2] - 1, +m[1], 12);
+    if (d.getDate() !== +m[1]) return;
+    date = d; used.add(i);
+  });
+  // today / tomorrow / weekdays. the last weekday wins, so a first name like "שני" survives
+  if (!date) for (let i = words.length - 1; i >= 0 && !date; i--) {
+    const w = bare(words[i]);
+    const n = { "היום": 0, "מחר": 1, "מחרתיים": 2 }[words[i]] ?? { "היום": 0, "מחר": 1, "מחרתיים": 2 }[w];
+    if (n !== undefined) { date = plus(n); used.add(i); break; }
+    if (DAY_WORDS[w] !== undefined && (i > 0 || w !== words[i])) {
+      date = plus((DAY_WORDS[w] - now.getDay() + 7) % 7); weekday = true; used.add(i);
+      if (i > 0 && /^(ביום|יום|ליום)$/.test(words[i - 1])) used.add(i - 1);
+      if (/^(הבא|הבאה)$/.test(words[i + 1] || "")) { date.setDate(date.getDate() + 7); used.add(i + 1); }
+    }
+  }
+  if (date) words.forEach((w, i) => { // "עוד שבוע", "בעוד שבועיים"
+    if (used.has(i) || !/^ב?עוד$/.test(w)) return;
+    const n = { "שבוע": 7, "שבועיים": 14 }[words[i + 1]];
+    if (n) { date.setDate(date.getDate() + n); used.add(i); used.add(i + 1); }
+  });
+  else words.forEach((w, i) => {
+    const n = /^ב?עוד$/.test(w) ? { "שבוע": 7, "שבועיים": 14 }[words[i + 1]] : 0;
+    if (!date && n) { date = plus(n); used.add(i); used.add(i + 1); }
+  });
+
+  words.forEach((w, i) => { if (/^ב?(בוקר|צהריים|צהרים|ערב|לילה)$/.test(w) && w.startsWith("ב")) { period = w; used.add(i); } });
+
+  // the hour: 12:20, 12.20, 1220, 12, or a word
+  for (let i = 0; i < words.length && hour === null; i++) {
+    if (used.has(i)) continue;
+    const w = bare(words[i]);
+    const m = w.match(/^(\d{1,2})[:.](\d{2})$/) || w.match(/^(\d{1,2})(\d{2})$/);
+    if (m && +m[1] < 24 && +m[2] < 60) { hour = +m[1]; mins = +m[2]; used.add(i); }
+    else if (/^\d{1,2}$/.test(w) && +w >= 1 && +w <= 23) { hour = +w; used.add(i); }
+    else if (HOUR_WORDS[w] !== undefined && (date || w !== words[i])) {
+      hour = HOUR_WORDS[w]; used.add(i);
+      if (/^עשרה$/.test(words[i + 1] || "") && hour <= 2) { hour += 10; used.add(i + 1); }
+    } else continue;
+    if (/^בשעה$/.test(words[i - 1] || "")) used.add(i - 1);
+    let j = i + 1;
+    while (used.has(j)) j++;
+    const mw = words[j] || "";
+    if (MINUTE_WORDS[mw] !== undefined) { mins = MINUTE_WORDS[mw]; used.add(j); }
+    else if (/^ו-?\d{1,2}$/.test(mw) && +mw.replace(/\D/g, "") < 60) { mins = +mw.replace(/\D/g, ""); used.add(j); }
+  }
+
+  if (!date && hour === null) return null;
+  const rest = words.filter((_, i) => !used.has(i)).filter((w, i) => !(i === 0 && /^(תור|תקבע|תקבעי|קבע|לקבוע|תרשום|לרשום)$/.test(w)));
+  if (rest[0] === "תור") rest.shift();
+  while (rest.length && /^(ביום|יום|בשעה|ב|ל|-)$/.test(rest[rest.length - 1])) rest.pop();
+
+  let minutes = null;
+  if (hour !== null) {
+    const dow = (date || now).getDay();
+    if (/בוקר/.test(period)) { /* as said */ }
+    else if (/ערב|לילה|צהר/.test(period)) { if (hour < 12 && !(/צהר/.test(period) && hour > 9)) hour += 12; }
+    else if (hour < 8 || (hour < 10 && date && dow !== 5)) hour += 12; // "5" is the afternoon, "8" is morning only on Friday
+    minutes = hour * 60 + mins;
+  }
+  if (weekday && date && date.toDateString() === now.toDateString() && minutes !== null && minutes <= now.getHours() * 60 + now.getMinutes()) date.setDate(date.getDate() + 7);
+  return { name: rest.join(" "), date, minutes };
+}
+
 function QuickBookModal({ initial = null, services, clients = [], appointments = [], onSave, onClose }) {
   const svc = services.find((s) => (s.name || "").trim() === "תספורת גבר") || services[0];
   const [name, setName] = useState(initial?.client?.name || "");
@@ -4979,39 +5279,75 @@ function QuickBookModal({ initial = null, services, clients = [], appointments =
   };
   const quickDays = nextNDays(15).filter((d) => WORK_DAYS.includes(d.getDay())).slice(0, 4).map(fmtDateKey);
   const isOtherDay = !quickDays.includes(date);
+  const [note, setNote] = useState(""); // why the time isn't exactly what was asked
 
   // free slots of the chosen day, long enough for this appointment
   const dayAppts = appointments.filter((a) => a.date === date && a.status !== "cancelled");
   const dur = Number(duration) || DEFAULT_APPT_DURATION;
-  const isTaken = (t) => {
+  const isTaken = (t, list = dayAppts) => {
     const from = timeToMinutes(t);
-    return dayAppts.some((a) => {
+    return list.some((a) => {
       const s0 = timeToMinutes(a.time);
       return s0 < from + dur && s0 + (Number(a.duration) || DEFAULT_APPT_DURATION) > from;
     });
   };
-  const hours = quickHours(new Date(`${date}T00:00:00`).getDay());
   const now = new Date();
-  const isToday = date === fmtDateKey(now);
-  const slots = genSlots(hours.open, hours.close)
-    .filter((t) => !isToday || timeToMinutes(t) + SLOT_MINUTES > now.getHours() * 60 + now.getMinutes());
+  const slotsOf = (key) => {
+    const h = quickHours(new Date(`${key}T00:00:00`).getDay());
+    return genSlots(h.open, h.close).filter((t) => key !== fmtDateKey(now) || timeToMinutes(t) + SLOT_MINUTES > now.getHours() * 60 + now.getMinutes());
+  };
+  const slots = slotsOf(date);
   const time = pickedTime || slots.find((t) => !isTaken(t)) || "";
   const showCustom = customTime || (pickedTime && !slots.includes(pickedTime));
 
   // one-tap chips: the most frequent clients, or whoever matches what was typed
-  const q = name.trim();
+  // the name field also understands a whole sentence: "דני שישי 12"
+  const typed = normName(name);
+  const isKnownName = !!typed && clients.some((c) => normName(c.name).startsWith(typed));
+  const said = !clientId && typed && !isKnownName ? parseBooking(name, now) : null;
+  const matches = (c, x) => { const n = (c.name || "").trim(); return n.startsWith(x) ? 0 : n.split(/\s+/).some((w) => w.startsWith(x)) ? 1 : -1; };
+  let q = said ? said.name : name.trim();
+  if (said && q.length > 1 && q[0] === "ל" && !clients.some((c) => matches(c, q) >= 0)) q = q.slice(1); // "תור לדני"
   const visits = {};
   appointments.forEach((a) => { if (a.clientId && a.status !== "cancelled") visits[a.clientId] = (visits[a.clientId] || 0) + 1; });
   const byVisits = (a, b) => (visits[b.id] || 0) - (visits[a.id] || 0) || (a.name || "").localeCompare(b.name || "", "he");
-  const matchRank = (c) => {
-    const n = (c.name || "").trim();
-    return n.startsWith(q) ? 0 : n.split(/\s+/).some((w) => w.startsWith(q)) ? 1 : -1;
-  };
-  const chips = clientId
+  const matchRank = (c) => matches(c, q);
+  const found = said && q ? clients.filter((c) => matchRank(c) >= 0) : [];
+  const exact = found.filter((c) => normName(c.name) === normName(q));
+  const whole = found.filter((c) => normName(c.name).split(" ").includes(normName(q))); // "דני" is דני כהן, not דניאל
+  const saidClient = exact.length === 1 ? exact[0] : whole.length === 1 ? whole[0] : found.length === 1 ? found[0] : null;
+
+  // day and time out of the sentence; a busy or off-grid time moves to the closest free one
+  function onType(text) {
+    setName(text);
+    setClientId("");
+    setErrors({});
+    const t = normName(text);
+    const p = t && !clients.some((c) => normName(c.name).startsWith(t)) ? parseBooking(text, now) : null;
+    if (!p) { if (note) setNote(""); return; }
+    const inHours = (key, m) => { const h = quickHours(new Date(`${key}T00:00:00`).getDay()); return m >= timeToMinutes(h.open) && m < timeToMinutes(h.close); };
+    let key = p.date ? fmtDateKey(p.date) : date;
+    if (!p.date && p.minutes !== null && !inHours(key, p.minutes)) key = quickDays.find((k) => inHours(k, p.minutes)) || key;
+    if (p.date && key < fmtDateKey(now)) { setNote("התאריך הזה כבר עבר"); return; }
+    setDate(key);
+    setCustomTime(false);
+    if (p.minutes === null) { setPickedTime(""); setNote(""); return; }
+    const want = minutesToTime(p.minutes);
+    const list = appointments.filter((a) => a.date === key && a.status !== "cancelled");
+    if (!inHours(key, p.minutes)) { setPickedTime(want); setNote("מחוץ לשעות הרגילות שלך"); return; }
+    const open = slotsOf(key).filter((x) => !isTaken(x, list)).sort((a, b) => Math.abs(timeToMinutes(a) - p.minutes) - Math.abs(timeToMinutes(b) - p.minutes));
+    if (open[0] === want) { setPickedTime(want); setNote(""); return; }
+    setPickedTime(open[0] || "");
+    const onGrid = slotsOf(key).includes(want);
+    setNote(!open.length ? "אין שעה פנויה ביום הזה" : `${want} ${onGrid ? "תפוס" : "לא על הלוח"}, הכי קרוב ${open[0]}`);
+  }
+  const chips = clientId || saidClient
     ? []
     : q
       ? clients.filter((c) => matchRank(c) >= 0).sort((a, b) => matchRank(a) - matchRank(b) || byVisits(a, b)).slice(0, 8)
       : clients.filter((c) => (c.name || "").trim() && !dayAppts.some((a) => a.clientId === c.id)).sort(byVisits).slice(0, 8);
+
+  const d = dayName(date);
 
   function pick(c) {
     setClientId(c.id);
@@ -5022,16 +5358,17 @@ function QuickBookModal({ initial = null, services, clients = [], appointments =
   }
 
   function save() {
-    const v = validateAppointment({ clientName: name, date, time, duration, price });
+    const v = validateAppointment({ clientName: saidClient?.name || q, date, time, duration, price });
     if (!v.time && isTaken(time)) v.time = "השעה הזו תפוסה, בחרו שעה אחרת";
+    if (!v.clientName && said && !saidClient && found.length > 1) v.clientName = `יש כמה לקוחות בשם ${q}, בחרו אחד מהם`;
     setErrors(v);
     if (Object.keys(v).length) return;
     // a full name typed by hand still lands on the existing client, not on a duplicate
     const same = clients.filter((c) => (c.name || "").trim() === q);
-    const client = clients.find((c) => c.id === clientId) || (same.length === 1 ? same[0] : null);
+    const client = clients.find((c) => c.id === clientId) || saidClient || (same.length === 1 ? same[0] : null);
     onSave({
       existingClientId: client?.id || null,
-      clientName: q,
+      clientName: client?.name || q,
       phone: (client?.phone || "").trim(),
       serviceId: svc?.id || "",
       serviceName: svc?.name || "",
@@ -5042,7 +5379,6 @@ function QuickBookModal({ initial = null, services, clients = [], appointments =
     });
   }
 
-  const d = dayName(date);
   const firstError = Object.values(errors)[0];
   return (
     <div className="bb-modal-backdrop" onClick={onClose}>
@@ -5056,15 +5392,22 @@ function QuickBookModal({ initial = null, services, clients = [], appointments =
           <input
             ref={nameRef}
             value={name}
-            placeholder="שם הלקוח"
-            aria-label="שם הלקוח"
+            placeholder="שם, או משפט: דני שישי 12"
+            aria-label="שם הלקוח, או משפט עם יום ושעה"
             autoComplete="off"
             enterKeyHint="done"
-            onChange={(e) => { setName(e.target.value); setClientId(""); }}
+            onChange={(e) => onType(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
           />
-          {name && <button className="bb-qb-clear" onClick={() => { setName(""); setClientId(""); nameRef.current?.focus(); }} aria-label="ניקוי השם"><X size={16} /></button>}
+          {name && <button className="bb-qb-clear" onClick={() => { setName(""); setClientId(""); setNote(""); nameRef.current?.focus(); }} aria-label="ניקוי השם"><X size={16} /></button>}
         </div>
+        {said && (
+          <div className="bb-say" role="status">
+            <b>{saidClient?.name || q || "מי הלקוח?"}</b>
+            <b>{DOW_FULL_HE[new Date(`${date}T00:00:00`).getDay()]} {d.dm}{time ? ` ב־${time}` : ""}</b>
+            {(note || (q && !found.length)) && <span>{[note, q && !found.length ? "לקוח חדש" : ""].filter(Boolean).join(". ")}</span>}
+          </div>
+        )}
         {chips.length > 0 && (
           <div className="bb-qb-clients">
             {chips.map((c) => (
@@ -5359,7 +5702,9 @@ function ClientsTab({ clients, setClients, appointments, setAppointments, journa
   const q = search.trim().toLowerCase();
   const visibleClients = q
     ? clients.filter((c) => (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q))
-    : clients;
+    : [...clients].sort((a, b) => (letterOf(a.name) === "#") - (letterOf(b.name) === "#") || (a.name || "").trim().localeCompare((b.name || "").trim(), "he"));
+  const byLetter = !q && clients.length >= 12; // a short list needs no index
+  const letters = byLetter ? [...new Set(visibleClients.map((c) => letterOf(c.name)))] : [];
 
   const segCounts = useMemo(() => {
     const m = {};
@@ -5406,7 +5751,7 @@ function ClientsTab({ clients, setClients, appointments, setAppointments, journa
   }
 
   return (
-    <div style={{ padding: "0 16px" }}>
+    <div style={{ padding: byLetter ? "0 16px 0 40px" : "0 16px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
         <div style={{ flex: "1 1 100%", minWidth: 0, marginBottom: 4 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
@@ -5484,13 +5829,17 @@ function ClientsTab({ clients, setClients, appointments, setAppointments, journa
         <EmptyState icon={Search} title="לא נמצאו תוצאות" subtitle={`אין לקוח שתואם ל"${search}"`} />
       ) : (
         <div className="bb-card" style={{ padding: 0 }}>
-          {visibleClients.map((c) => {
+          {byLetter && <LetterRail letters={letters} target={(l) => `bb-l-${l === "#" ? "x" : l.charCodeAt(0)}`} />}
+          {visibleClients.map((c, ci) => {
+            const letter = letterOf(c.name);
+            const opens = byLetter && (ci === 0 || letterOf(visibleClients[ci - 1].name) !== letter);
             const history = appointments.filter((a) => a.clientId === c.id).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
             const isOpen = expanded === c.id;
             const stats = computeClientStats(c.id, appointments);
             const seg = stats.segment ? SEGMENT_META[stats.segment] : null;
             return (
               <div key={c.id} style={{ borderBottom: "1px solid var(--border)" }}>
+                {opens && <div className="bb-letter" id={`bb-l-${letter === "#" ? "x" : letter.charCodeAt(0)}`}>{letter === "#" ? "אחר" : letter}</div>}
                 <div className="bb-row bb-client-row" style={{ borderBottom: "none", cursor: "pointer", background: mergeMode && mergeSel.includes(c.id) ? "var(--gold-wash)" : undefined }}
                   onClick={() => (mergeMode ? setMergeSel((sel) => (sel.includes(c.id) ? sel.filter((x) => x !== c.id) : [...sel, c.id])) : setExpanded(isOpen ? null : c.id))}>
                   {mergeMode ? (
