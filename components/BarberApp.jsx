@@ -2224,6 +2224,7 @@ const ADMIN_TABS = [
   { id: "reminders", label: "תזכורות", icon: MessageCircle },
   { id: "winback", label: "מי צריך לחזור", icon: RotateCcw },
   { id: "dayclose", label: "סגירת יום", icon: CheckCheck },
+  { id: "year", label: "סיכום השנה", icon: Crown },
   { id: "clients", label: "לקוחות", icon: Users },
   { id: "journal", label: "יומן", icon: BookOpen },
   { id: "services", label: "שירותים", icon: Scissors },
@@ -2497,6 +2498,7 @@ function AdminView(props) {
             {tab === "appointments" && <AppointmentsTab {...props} onBook={setBooking} />}
             {tab === "unpaid" && <UnpaidTab {...props} onOpenClient={openClient} />}
             {tab === "reminders" && <RemindersTab appointments={appointments} clients={clients} writeAppt={writeAppt} onOpenClient={openClient} />}
+            {tab === "year" && <YearTab appointments={appointments} businessName={businessName} />}
             {tab === "winback" && <WinbackTab clients={clients} setClients={setClients} appointments={appointments} onOpenClientCard={(c) => setSheet({ clientId: c.id, name: c.name })} />}
             {tab === "dayclose" && (financeOpen
               ? <DayCloseTab appointments={appointments} clients={clients} services={services} writeAppt={writeAppt} logActivity={logActivity} pushToast={pushToast} undoStash={props.undoStash} onOpenClient={openClient} />
@@ -3243,6 +3245,167 @@ function RecurringSheet({ client, name, appointments, services, onCreate, onClos
           {chosen.length === 1 ? "קביעת תור אחד" : `קביעת ${chosen.length} תורים`}
         </button>
       </div>
+    </div>
+  );
+}
+
+/* ---------- THE YEAR IN ONE PICTURE — made to be shared, so it never shows money ---------- */
+const YEAR_COLORS = [
+  { id: "red", label: "אדום", bg: "#C4232B", ink: "#FFFFFF", soft: "#FFDAD8", pole: ["#17284A", "#FFFFFF", "#4F74B8", "#FFFFFF"] },
+  { id: "navy", label: "כחול", bg: "#17284A", ink: "#FFFFFF", soft: "#C5D0E6", pole: ["#C4232B", "#FFFFFF", "#4F74B8", "#FFFFFF"] },
+  { id: "yellow", label: "צהוב", bg: "#F5B916", ink: "#1B1407", soft: "#4A3B12", pole: ["#C92C17", "#FFFFFF", "#1B1407", "#FFFFFF"] },
+];
+
+function yearStats(appointments, year) {
+  const list = appointments.filter((a) => (a.status === "done" || (a.servedAt && a.status !== "cancelled")) && (a.date || "").startsWith(String(year)));
+  if (!list.length) return null;
+  const best = (keyOf) => {
+    const m = new Map();
+    list.forEach((a) => { const k = keyOf(a); if (k) m.set(k, (m.get(k) || 0) + 1); });
+    return [...m.entries()].sort((a, b) => b[1] - a[1])[0] || null;
+  };
+  const clientKey = (a) => a.clientId || normName(a.clientName);
+  const top = best(clientKey);
+  const busy = best((a) => a.time && `${new Date(`${a.date}T00:00:00`).getDay()}|${a.time.slice(0, 2)}`);
+  const minutes = list.reduce((n, a) => n + (Number(a.duration) || DEFAULT_APPT_DURATION), 0);
+  const firstMonth = Math.min(...list.map((a) => Number(a.date.slice(5, 7)))) - 1;
+  return {
+    count: list.length,
+    clients: new Set(list.map(clientKey)).size,
+    topCount: top?.[1] || 0,
+    topName: top ? firstName(list.find((a) => clientKey(a) === top[0]).clientName) : "",
+    busy: busy ? `${DOW_FULL_HE[Number(busy[0].split("|")[0])]} ב־${busy[0].split("|")[1]}:00` : "",
+    hours: Math.round(minutes / 60),
+    since: firstMonth > 0 ? MONTHS_HE_FULL[firstMonth] : "",
+  };
+}
+
+function drawYear(canvas, { stats, year, businessName, color, showName }) {
+  const W = 1080, H = 1920, POLE = 130, R = W - 80, MAXW = R - POLE - 60;
+  canvas.width = W;
+  canvas.height = H;
+  const c = canvas.getContext("2d");
+  const display = (px) => `700 ${px}px "Barlow Condensed", "Karantina", "Assistant", sans-serif`;
+  const body = (px) => `600 ${px}px "Assistant", "Heebo", sans-serif`;
+  c.fillStyle = color.bg;
+  c.fillRect(0, 0, W, H);
+  // the pole
+  c.save();
+  c.beginPath(); c.rect(0, 0, POLE, H); c.clip();
+  const band = 74;
+  for (let i = -3, y = -3 * band; y < H + band * 3; y += band, i++) {
+    c.fillStyle = color.pole[((i % 4) + 4) % 4];
+    c.beginPath(); c.moveTo(0, y + 95); c.lineTo(POLE, y); c.lineTo(POLE, y + band + 1); c.lineTo(0, y + band + 96); c.fill();
+  }
+  c.restore();
+  c.direction = "rtl";
+  c.textAlign = "right";
+  c.textBaseline = "alphabetic";
+  const text = (t, y, font, px, fill) => { // shrinks long text to fit the width
+    let size = px;
+    c.font = font(size);
+    while (c.measureText(t).width > MAXW && size > 24) { size -= 2; c.font = font(size); }
+    c.fillStyle = fill;
+    c.fillText(t, R, y);
+  };
+  text(`${year} בכיסא`, 200, display, 150, color.ink);
+  text(stats.since ? `${businessName}, מאז ${stats.since}` : businessName, 268, body, 42, color.soft);
+  text(stats.count.toLocaleString("he-IL"), 750, display, 540, color.ink);
+  text(stats.count === 1 ? "תספורת" : "תספורות", 840, body, 66, color.ink);
+  const rows = [
+    ["לקוחות שונים ישבו כאן", String(stats.clients)],
+    ["הלקוח הכי נאמן הגיע", `${showName && stats.topName ? `${stats.topName}, ` : ""}${stats.topCount === 1 ? "פעם אחת" : `${stats.topCount} פעמים`}`],
+    ["השעה הכי עמוסה", stats.busy],
+    ["זמן ליד הכיסא", stats.hours === 1 ? "שעה אחת" : `${stats.hours.toLocaleString("he-IL")} שעות`],
+  ];
+  rows.forEach(([label, value], i) => {
+    const y = 930 + i * 225;
+    c.globalAlpha = 0.45; c.fillStyle = color.ink; c.fillRect(POLE + 60, y, R - POLE - 60, 4); c.globalAlpha = 1;
+    text(label, y + 68, body, 44, color.soft);
+    text(value, y + 176, display, 116, color.ink);
+  });
+  text("תודה לכל מי שישב כאן", 1870, body, 44, color.ink);
+}
+
+function YearTab({ appointments, businessName }) {
+  const thisYear = new Date().getFullYear();
+  const [all, setAll] = useState(null); // every appointment, read page by page (a normal load stops at 1,000)
+  const [colorId, setColorId] = useState("red");
+  const [showName, setShowName] = useState(false);
+  const [year, setYear] = useState(null);
+  const [blob, setBlob] = useState(null);
+  const [msg, setMsg] = useState("");
+  const ref = useRef(null);
+
+  useEffect(() => {
+    let alive = true;
+    if (!isSupabaseConfigured) { setAll(appointments); return; }
+    readWholeTable("appointments")
+      .then((rows) => { if (alive) setAll(rows.map((r) => r.data).filter(Boolean)); })
+      .catch(() => { if (alive) { setAll(appointments); if (appointments.length >= 1000) setMsg("לא הצלחתי לקרוא את כל התורים, אז המספרים חלקיים"); } });
+    return () => { alive = false; };
+  }, []);
+
+  const years = useMemo(() => [...new Set((all || []).map((a) => (a.date || "").slice(0, 4)))].map(Number).filter((y) => y && y <= thisYear && yearStats(all, y)).sort((a, b) => b - a), [all]);
+  // in January people still want last year's picture
+  const shown = year || (new Date().getMonth() === 0 && years.includes(thisYear - 1) ? thisYear - 1 : years[0]);
+  const stats = useMemo(() => (all && shown ? yearStats(all, shown) : null), [all, shown]);
+  const color = YEAR_COLORS.find((x) => x.id === colorId);
+
+  useEffect(() => {
+    if (!stats || !ref.current) return;
+    let alive = true;
+    setBlob(null);
+    const draw = () => {
+      if (!alive || !ref.current) return;
+      drawYear(ref.current, { stats, year: shown, businessName, color, showName });
+      ref.current.toBlob((b) => { if (alive) setBlob(b); }, "image/png");
+    };
+    Promise.all([
+      document.fonts.load('700 100px "Karantina"', "אבג"),
+      document.fonts.load('700 100px "Barlow Condensed"', "123"),
+      document.fonts.load('600 40px "Assistant"', "אבג 123"),
+    ]).then(draw, draw);
+    return () => { alive = false; };
+  }, [stats, shown, colorId, showName, businessName]);
+
+  async function share() {
+    const name = `barber-${shown}.png`;
+    const file = new File([blob], name, { type: "image/png" });
+    if (isPhone() && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  if (!all) return <p style={{ padding: "0 18px", color: "var(--muted)" }}>אוסף את התורים של השנה...</p>;
+  if (!stats) return <EmptyState icon={Crown} title="עוד אין מה לסכם" subtitle="אחרי שתסמן תורים שהסתיימו, הסיכום ייבנה כאן לבד" />;
+  return (
+    <div style={{ padding: "0 18px" }}>
+      {years.length > 1 && (
+        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          {years.map((y) => <button key={y} className={`bb-qb-chip ${shown === y ? "on" : ""}`} style={{ minHeight: 44, padding: "0 18px" }} aria-pressed={shown === y} onClick={() => setYear(y)}>{y}</button>)}
+        </div>
+      )}
+      <canvas ref={ref} role="img" aria-label={`סיכום ${shown}: ${stats.count} תספורות, ${stats.clients} לקוחות, ${stats.hours} שעות`} style={{ display: "block", width: "min(100%, 31dvh)", aspectRatio: "1080 / 1920", margin: "0 auto", borderRadius: 16 }} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14 }}>
+        {YEAR_COLORS.map((x) => (
+          <button key={x.id} aria-label={x.label} aria-pressed={colorId === x.id} onClick={() => setColorId(x.id)} style={{ width: 48, height: 48, padding: 5, borderRadius: "50%", background: "none", border: `2.5px solid ${colorId === x.id ? "var(--cream)" : "transparent"}`, cursor: "pointer" }}>
+            <span style={{ display: "block", width: "100%", height: "100%", borderRadius: "50%", background: x.bg, border: "1px solid var(--border-light)" }} />
+          </button>
+        ))}
+      </div>
+      <label style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 48, fontSize: 16, cursor: "pointer" }}>
+        <input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} style={{ width: 20, height: 20 }} />
+        להראות את השם הפרטי של הלקוח הנאמן
+      </label>
+      <button className="bb-btn bb-btn-primary" style={{ width: "100%", minHeight: 54, fontSize: 18 }} disabled={!blob} onClick={share}>שיתוף התמונה</button>
+      <p style={{ margin: "10px 0 0", fontSize: 14.5, color: "var(--muted)", textAlign: "center" }}>{msg || "אין בתמונה סכומי כסף. נספרים רק תורים שסומנו כהסתיימו."}</p>
     </div>
   );
 }
